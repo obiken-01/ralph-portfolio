@@ -304,3 +304,6 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+// Named so the contract tests can host the real application.
+public partial class Program { }

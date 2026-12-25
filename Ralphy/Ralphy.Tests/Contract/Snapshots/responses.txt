@@ -1,0 +1,2119 @@
+POST /api/auth/register -> 200 application/json
+message: Registration successful
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    accessToken: string
+    refreshToken: string
+    expiresAt: string
+    user: {
+      id: number
+      username: string
+      email: string
+      bio: null
+      profileImageUrl: null
+    }
+  }
+  errors: null
+}
+
+POST /api/auth/login -> 200 application/json
+message: Login successful
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    accessToken: string
+    refreshToken: string
+    expiresAt: string
+    user: {
+      id: number
+      username: string
+      email: string
+      bio: null
+      profileImageUrl: null
+    }
+  }
+  errors: null
+}
+
+POST /api/work/admin/users -> 200 application/json
+message: User created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    username: string
+    email: string
+    isActive: bool
+    createdAt: string
+  }
+  errors: null
+}
+
+POST /api/work/auth/login -> 200 application/json
+message: Login successful
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    accessToken: string
+    refreshToken: string
+    expiresAt: string
+    user: {
+      publicId: string
+      username: string
+      email: string
+      isActive: bool
+      createdAt: string
+    }
+  }
+  errors: null
+}
+
+GET /api/auth/me -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    userId: string
+    email: string
+    username: string
+  }
+  errors: null
+}
+
+POST /api/auth/refresh -> 200 application/json
+message: Token refreshed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    accessToken: string
+    refreshToken: string
+    expiresAt: string
+    user: {
+      id: number
+      username: string
+      email: string
+      bio: null
+      profileImageUrl: null
+    }
+  }
+  errors: null
+}
+
+POST /api/auth/revoke -> 200 application/json
+message: Token revoked successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/work/auth/me -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    username: string
+    email: string
+    isActive: bool
+    createdAt: string
+  }
+  errors: null
+}
+
+POST /api/work/auth/refresh -> 200 application/json
+message: Token refreshed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    accessToken: string
+    refreshToken: string
+    expiresAt: string
+    user: {
+      publicId: string
+      username: string
+      email: string
+      isActive: bool
+      createdAt: string
+    }
+  }
+  errors: null
+}
+
+POST /api/work/auth/revoke -> 200 application/json
+message: Token revoked successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/locations -> 200 application/json
+message: Location created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    placeName: string
+    latitude: number
+    longitude: number
+    description: string
+    isPlaceholder: bool
+    postCount: number
+  }
+  errors: null
+}
+
+PUT /api/locations/{id} -> 200 application/json
+message: Location updated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    placeName: string
+    latitude: number
+    longitude: number
+    description: string
+    isPlaceholder: bool
+    postCount: number
+  }
+  errors: null
+}
+
+POST /api/posts -> 201 application/json
+message: Post created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: null
+    takenAt: null
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    locationIsPlaceholder: bool
+    thumbnailUrl: null
+    thumbnailWidth: null
+    thumbnailHeight: null
+    photoCount: number
+    tags: []
+  }
+  errors: null
+}
+
+PUT /api/posts/{id} -> 200 application/json
+message: Post updated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: null
+    takenAt: null
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    locationIsPlaceholder: bool
+    thumbnailUrl: null
+    thumbnailWidth: null
+    thumbnailHeight: null
+    photoCount: number
+    tags: []
+  }
+  errors: null
+}
+
+POST /api/photos/upload/{id} -> 200 application/json
+message: Photo uploaded successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    url: string
+    caption: string
+    type: number
+    sortOrder: number
+    width: number
+    height: number
+    takenAt: string
+    latitude: number
+    longitude: number
+    camera: string
+    lens: string
+    fNumber: number
+    exposureTime: number
+    iso: number
+    focalLength: number
+    editedWith: string
+    postId: number
+    createdAt: string
+  }
+  errors: null
+}
+
+PATCH /api/photos/{id} -> 200 application/json
+message: Photo updated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    url: string
+    caption: string
+    type: number
+    sortOrder: number
+    width: number
+    height: number
+    takenAt: string
+    latitude: number
+    longitude: number
+    camera: string
+    lens: string
+    fNumber: number
+    exposureTime: number
+    iso: number
+    focalLength: number
+    editedWith: string
+    postId: number
+    createdAt: string
+  }
+  errors: null
+}
+
+PUT /api/photos/{id}/camera -> 200 application/json
+message: Camera details updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    url: string
+    caption: string
+    type: number
+    sortOrder: number
+    width: number
+    height: number
+    takenAt: string
+    latitude: number
+    longitude: number
+    camera: string
+    lens: null
+    fNumber: null
+    exposureTime: null
+    iso: number
+    focalLength: null
+    editedWith: null
+    postId: number
+    createdAt: string
+  }
+  errors: null
+}
+
+PUT /api/photos/post/{id}/order -> 200 application/json
+message: Photo order updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/photos/dimensions/status -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    missing: number
+    total: number
+  }
+  errors: null
+}
+
+POST /api/photos/dimensions/backfill -> 200 application/json
+message: 0 photo(s) updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    scanned: number
+    updated: number
+    failed: number
+    remaining: number
+  }
+  errors: null
+}
+
+POST /api/videos/upload/{id} -> 200 application/json
+message: Video uploaded successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    url: string
+    caption: null
+    type: number
+    sortOrder: number
+    width: null
+    height: null
+    takenAt: null
+    latitude: null
+    longitude: null
+    camera: null
+    lens: null
+    fNumber: null
+    exposureTime: null
+    iso: null
+    focalLength: null
+    editedWith: null
+    postId: number
+    createdAt: string
+  }
+  errors: null
+}
+
+POST /api/tags -> 200 application/json
+message: Tag created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    postCount: number
+  }
+  errors: null
+}
+
+POST /api/tags/assign/{id} -> 200 application/json
+message: Tags assigned successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+PUT /api/posts/{id}/publish -> 200 application/json
+message: Post published successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/comments/post/{id} -> 200 application/json
+message: Comment added successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    authorName: string
+    content: string
+    postId: number
+    createdAt: string
+  }
+  errors: null
+}
+
+GET /api/posts -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: string
+    takenAt: string
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    locationIsPlaceholder: bool
+    thumbnailUrl: string
+    thumbnailWidth: number
+    thumbnailHeight: number
+    photoCount: number
+    tags: [string]
+  }]
+  errors: null
+}
+
+GET /api/posts -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: string
+    takenAt: string
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    locationIsPlaceholder: bool
+    thumbnailUrl: string
+    thumbnailWidth: number
+    thumbnailHeight: number
+    photoCount: number
+    tags: [string]
+  }]
+  errors: null
+}
+
+GET /api/posts/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: string
+    takenAt: string
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    latitude: number
+    longitude: number
+    locationIsPlaceholder: bool
+    photos: [{
+      id: number
+      url: string
+      caption: string
+      type: number
+      sortOrder: number
+      width: number
+      height: number
+      takenAt: string
+      latitude: number
+      longitude: number
+      camera: string
+      lens: null
+      fNumber: null
+      exposureTime: null
+      iso: number
+      focalLength: null
+      editedWith: null
+      postId: number
+      createdAt: string
+    }]
+    comments: [{
+      id: number
+      authorName: string
+      content: string
+      postId: number
+      createdAt: string
+    }]
+    tags: [string]
+  }
+  errors: null
+}
+
+GET /api/posts/location/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: string
+    takenAt: string
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    locationIsPlaceholder: bool
+    thumbnailUrl: string
+    thumbnailWidth: number
+    thumbnailHeight: number
+    photoCount: number
+    tags: [string]
+  }]
+  errors: null
+}
+
+GET /api/posts/all -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: string
+    takenAt: string
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    locationIsPlaceholder: bool
+    thumbnailUrl: string
+    thumbnailWidth: number
+    thumbnailHeight: number
+    photoCount: number
+    tags: [string]
+  }]
+  errors: null
+}
+
+GET /api/locations -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    placeName: string
+    latitude: number
+    longitude: number
+    description: string
+    isPlaceholder: bool
+    postCount: number
+  }]
+  errors: null
+}
+
+GET /api/locations/all -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    placeName: string
+    latitude: number
+    longitude: number
+    description: string
+    isPlaceholder: bool
+    postCount: number
+  }]
+  errors: null
+}
+
+GET /api/locations/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    placeName: string
+    latitude: number
+    longitude: number
+    description: string
+    isPlaceholder: bool
+    postCount: number
+  }
+  errors: null
+}
+
+GET /api/photos/post/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    url: string
+    caption: string
+    type: number
+    sortOrder: number
+    width: number
+    height: number
+    takenAt: string
+    latitude: number
+    longitude: number
+    camera: string
+    lens: null
+    fNumber: null
+    exposureTime: null
+    iso: number
+    focalLength: null
+    editedWith: null
+    postId: number
+    createdAt: string
+  }]
+  errors: null
+}
+
+GET /api/photos/random -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    url: string
+    caption: string
+    width: number
+    height: number
+    takenAt: string
+    postId: number
+    postTitle: string
+    locationName: string
+  }]
+  errors: null
+}
+
+GET /api/videos/post/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    url: string
+    caption: null
+    type: number
+    sortOrder: number
+    width: null
+    height: null
+    takenAt: null
+    latitude: null
+    longitude: null
+    camera: null
+    lens: null
+    fNumber: null
+    exposureTime: null
+    iso: null
+    focalLength: null
+    editedWith: null
+    postId: number
+    createdAt: string
+  }]
+  errors: null
+}
+
+GET /api/tags -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    name: string
+    postCount: number
+  }]
+  errors: null
+}
+
+GET /api/tags/all -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    name: string
+    postCount: number
+  }]
+  errors: null
+}
+
+GET /api/tags/sea/posts -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    title: string
+    content: string
+    videoUrl: null
+    status: number
+    viewCount: number
+    publishedAt: string
+    takenAt: string
+    userId: number
+    createdAt: string
+    locationId: number
+    locationName: string
+    locationIsPlaceholder: bool
+    thumbnailUrl: string
+    thumbnailWidth: number
+    thumbnailHeight: number
+    photoCount: number
+    tags: [string]
+  }]
+  errors: null
+}
+
+GET /api/comments/post/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    authorName: string
+    content: string
+    postId: number
+    createdAt: string
+  }]
+  errors: null
+}
+
+GET /api/sitemap.xml -> 200 application/xml
+<?xml version="1.0" encoding="utf-8"?>
+
+DELETE /api/comments/{id} -> 200 application/json
+message: Comment deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/videos/{id} -> 200 application/json
+message: Video deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/photos/{id} -> 200 application/json
+message: Photo deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/tags/remove/{id} -> 200 application/json
+message: Tags removed successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/tags/{id} -> 200 application/json
+message: Tag deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+PUT /api/posts/{id}/unpublish -> 200 application/json
+message: Post unpublished successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/locations/{id} -> 400 application/json
+message: This location still has posts. Move them to another place before deleting it.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/posts/{id} -> 200 application/json
+message: Post deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/locations/{id} -> 200 application/json
+message: Location deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+PUT /api/about -> 200 application/json
+message: Profile updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/about/experience -> 200 application/json
+message: Created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    role: string
+    company: string
+    period: string
+    description: string
+    tags: [string]
+    displayOrder: number
+  }
+  errors: null
+}
+
+PUT /api/about/experience/{id} -> 200 application/json
+message: Work experience updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/about/skills -> 200 application/json
+message: Created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    percentage: number
+    category: string
+    displayOrder: number
+  }
+  errors: null
+}
+
+PUT /api/about/skills/{id} -> 200 application/json
+message: Skill updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/about/cv -> 200 application/json
+message: CV uploaded
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/about/profile-image -> 200 application/json
+message: Profile image uploaded
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/about/cover-image -> 200 application/json
+message: Cover image uploaded
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/about -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    displayName: string
+    headline: string
+    bio: string
+    profileImageUrl: string
+    coverImageUrl: string
+    cvUrl: string
+    instagramUrl: string
+    linkedInUrl: string
+    gitHubUrl: string
+    youTubeUrl: string
+    workExperiences: [{
+      id: number
+      role: string
+      company: string
+      period: string
+      description: string
+      tags: [string]
+      displayOrder: number
+    }]
+    skills: [{
+      id: number
+      name: string
+      percentage: number
+      category: string
+      displayOrder: number
+    }]
+  }
+  errors: null
+}
+
+DELETE /api/about/cv -> 200 application/json
+message: CV deleted
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/about/skills/{id} -> 200 application/json
+message: Skill deleted
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/about/experience/{id} -> 200 application/json
+message: Work experience deleted
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/contact -> 200 application/json
+message: Created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    authorName: string
+    authorEmail: string
+    subject: string
+    message: string
+    isRead: bool
+    createdAt: string
+  }
+  errors: null
+}
+
+GET /api/contact/messages -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    authorName: string
+    authorEmail: string
+    subject: string
+    message: string
+    isRead: bool
+    createdAt: string
+  }]
+  errors: null
+}
+
+GET /api/contact/messages/unread-count -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    count: number
+  }
+  errors: null
+}
+
+PATCH /api/contact/messages/{id}/read -> 200 application/json
+message: Message marked as read
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/contact/messages/{id} -> 200 application/json
+message: Message deleted
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/shopping-list/parse -> 401 application/json
+message: API key is missing.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/shopping-list/parse -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    items: []
+    totalItems: number
+  }
+  errors: null
+}
+
+POST /api/work/labels -> 200 application/json
+message: Label created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    colorHex: string
+  }
+  errors: null
+}
+
+PUT /api/work/labels/{id} -> 200 application/json
+message: Label updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    colorHex: string
+  }
+  errors: null
+}
+
+GET /api/work/labels -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    name: string
+    colorHex: string
+  }]
+  errors: null
+}
+
+POST /api/work/admin/users -> 200 application/json
+message: User created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    username: string
+    email: string
+    isActive: bool
+    createdAt: string
+  }
+  errors: null
+}
+
+GET /api/work/users/directory -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    publicId: string
+    displayName: string
+    isActive: bool
+  }]
+  errors: null
+}
+
+POST /api/work/projects -> 200 application/json
+message: Project created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    actualEndDate: null
+    ownerPublicId: string
+    ownerDisplayName: string
+    members: [{
+      userPublicId: string
+      displayName: string
+      role: string
+      isOwner: bool
+    }]
+    milestones: []
+    publicId: string
+    name: string
+    description: string
+    colorHex: string
+    status: string
+    startDate: string
+    targetEndDate: string
+    totalItems: number
+    completedItems: number
+    myRole: string
+  }
+  errors: null
+}
+
+PUT /api/work/projects/{guid} -> 200 application/json
+message: Project updated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    actualEndDate: null
+    ownerPublicId: string
+    ownerDisplayName: string
+    members: [{
+      userPublicId: string
+      displayName: string
+      role: string
+      isOwner: bool
+    }]
+    milestones: []
+    publicId: string
+    name: string
+    description: string
+    colorHex: string
+    status: string
+    startDate: string
+    targetEndDate: string
+    totalItems: number
+    completedItems: number
+    myRole: string
+  }
+  errors: null
+}
+
+POST /api/work/projects/{guid}/members -> 200 application/json
+message: Member added
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    userPublicId: string
+    displayName: string
+    role: string
+    isOwner: bool
+  }
+  errors: null
+}
+
+PATCH /api/work/projects/{guid}/members/{guid} -> 200 application/json
+message: Role updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    userPublicId: string
+    displayName: string
+    role: string
+    isOwner: bool
+  }
+  errors: null
+}
+
+GET /api/work/projects/{guid}/members -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    userPublicId: string
+    displayName: string
+    role: string
+    isOwner: bool
+  }]
+  errors: null
+}
+
+POST /api/work/tasks -> 200 application/json
+message: Task created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    description: string
+    completedAt: null
+    createdByPublicId: string
+    createdByDisplayName: string
+    createdAt: string
+    updatedAt: null
+    totalHoursLogged: number
+    timeLogs: []
+    publicId: string
+    title: string
+    summary: string
+    status: string
+    priority: string
+    startDate: string
+    dueDate: string
+    boardOrder: number
+    projectPublicId: string
+    projectName: string
+    projectColorHex: string
+    assigneePublicId: string
+    assigneeDisplayName: string
+    labels: [{
+      id: number
+      name: string
+      colorHex: string
+    }]
+  }
+  errors: null
+}
+
+PUT /api/work/tasks/{guid} -> 200 application/json
+message: Task updated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    description: string
+    completedAt: null
+    createdByPublicId: string
+    createdByDisplayName: string
+    createdAt: string
+    updatedAt: string
+    totalHoursLogged: number
+    timeLogs: []
+    publicId: string
+    title: string
+    summary: string
+    status: string
+    priority: string
+    startDate: string
+    dueDate: string
+    boardOrder: number
+    projectPublicId: string
+    projectName: string
+    projectColorHex: string
+    assigneePublicId: string
+    assigneeDisplayName: string
+    labels: [{
+      id: number
+      name: string
+      colorHex: string
+    }]
+  }
+  errors: null
+}
+
+PATCH /api/work/tasks/{guid}/move -> 200 application/json
+message: Task moved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    title: string
+    summary: string
+    status: string
+    priority: string
+    startDate: string
+    dueDate: string
+    boardOrder: number
+    projectPublicId: string
+    projectName: string
+    projectColorHex: string
+    assigneePublicId: string
+    assigneeDisplayName: string
+    labels: [{
+      id: number
+      name: string
+      colorHex: string
+    }]
+  }
+  errors: null
+}
+
+PATCH /api/work/tasks/{guid}/status -> 200 application/json
+message: Status updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    title: string
+    summary: string
+    status: string
+    priority: string
+    startDate: string
+    dueDate: string
+    boardOrder: number
+    projectPublicId: string
+    projectName: string
+    projectColorHex: string
+    assigneePublicId: string
+    assigneeDisplayName: string
+    labels: [{
+      id: number
+      name: string
+      colorHex: string
+    }]
+  }
+  errors: null
+}
+
+PATCH /api/work/tasks/{guid}/assignee -> 200 application/json
+message: Assignee updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    title: string
+    summary: string
+    status: string
+    priority: string
+    startDate: string
+    dueDate: string
+    boardOrder: number
+    projectPublicId: string
+    projectName: string
+    projectColorHex: string
+    assigneePublicId: string
+    assigneeDisplayName: string
+    labels: [{
+      id: number
+      name: string
+      colorHex: string
+    }]
+  }
+  errors: null
+}
+
+POST /api/work/logs -> 200 application/json
+message: Time log created successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    publicId: string
+    taskDescription: string
+    loggedAt: string
+    createdAt: string
+    updatedAt: null
+    duration: number
+    workItemId: string
+    workItemTitle: string
+  }
+  errors: null
+}
+
+PUT /api/work/logs/{id} -> 200 application/json
+message: Time log updated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    publicId: string
+    taskDescription: string
+    loggedAt: string
+    createdAt: string
+    updatedAt: string
+    duration: number
+    workItemId: string
+    workItemTitle: string
+  }
+  errors: null
+}
+
+GET /api/work/logs -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    items: [{
+      id: number
+      publicId: string
+      taskDescription: string
+      loggedAt: string
+      createdAt: string
+      updatedAt: string
+      duration: number
+      workItemId: string
+      workItemTitle: string
+    }]
+    totalCount: number
+    page: number
+    pageSize: number
+    totalPages: number
+  }
+  errors: null
+}
+
+GET /api/work/logs/export -> 200 text/csv
+LoggedAt,Duration (hrs),TaskDescription
+
+GET /api/work/accomplishments -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    from: string
+    to: string
+    totalHours: number
+    days: [{
+      date: string
+      dayOfWeek: string
+      isWeekend: bool
+      totalHours: number
+      entries: [{
+        workItemPublicId: string
+        title: string
+        projectName: string
+        status: string
+        hours: number
+        descriptions: [string]
+      }]
+    }]
+  }
+  errors: null
+}
+
+GET /api/work/tasks -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    items: [{
+      publicId: string
+      title: string
+      summary: string
+      status: string
+      priority: string
+      startDate: string
+      dueDate: string
+      boardOrder: number
+      projectPublicId: string
+      projectName: string
+      projectColorHex: string
+      assigneePublicId: string
+      assigneeDisplayName: string
+      labels: [{
+        id: number
+        name: string
+        colorHex: string
+      }]
+    }]
+    totalCount: number
+    page: number
+    pageSize: number
+    totalPages: number
+  }
+  errors: null
+}
+
+GET /api/work/tasks/board -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    columns: [{
+      status: string
+      displayName: string
+      count: number
+      items: []
+    }]
+  }
+  errors: null
+}
+
+GET /api/work/tasks/{guid} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    description: string
+    completedAt: string
+    createdByPublicId: string
+    createdByDisplayName: string
+    createdAt: string
+    updatedAt: string
+    totalHoursLogged: number
+    timeLogs: [{
+      id: number
+      taskDescription: string
+      duration: number
+      loggedAt: string
+    }]
+    publicId: string
+    title: string
+    summary: string
+    status: string
+    priority: string
+    startDate: string
+    dueDate: string
+    boardOrder: number
+    projectPublicId: string
+    projectName: string
+    projectColorHex: string
+    assigneePublicId: string
+    assigneeDisplayName: string
+    labels: [{
+      id: number
+      name: string
+      colorHex: string
+    }]
+  }
+  errors: null
+}
+
+GET /api/work/tasks/export -> 200 text/csv
+Title,Status,Priority,Project,Assignee,StartDate,DueDate,Labels
+
+GET /api/work/projects -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    publicId: string
+    name: string
+    description: string
+    colorHex: string
+    status: string
+    startDate: string
+    targetEndDate: string
+    totalItems: number
+    completedItems: number
+    myRole: string
+  }]
+  errors: null
+}
+
+GET /api/work/projects/{guid} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    actualEndDate: null
+    ownerPublicId: string
+    ownerDisplayName: string
+    members: [{
+      userPublicId: string
+      displayName: string
+      role: string
+      isOwner: bool
+    }]
+    milestones: []
+    publicId: string
+    name: string
+    description: string
+    colorHex: string
+    status: string
+    startDate: string
+    targetEndDate: string
+    totalItems: number
+    completedItems: number
+    myRole: string
+  }
+  errors: null
+}
+
+GET /api/work/projects/{guid}/timeline -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    name: string
+    rangeStart: string
+    rangeEnd: string
+    items: [{
+      publicId: string
+      title: string
+      startDate: string
+      endDate: string
+      status: string
+      colorHex: string
+      assigneePublicId: string
+      assigneeDisplayName: string
+      progressPercent: number
+    }]
+    undatedItems: []
+    milestones: []
+  }
+  errors: null
+}
+
+PUT /api/work/logs/{id} -> 409 application/json
+message: This time log was changed since you last saw it.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    publicId: string
+    taskDescription: string
+    loggedAt: string
+    createdAt: string
+    updatedAt: string
+    duration: number
+    workItemId: string
+    workItemTitle: string
+  }
+  errors: null
+}
+
+DELETE /api/work/logs/{id} -> 200 application/json
+message: Time log deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/work/tasks/{guid} -> 200 application/json
+message: Task deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/work/projects/{guid}/members/{guid} -> 200 application/json
+message: Member removed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/work/projects/{guid} -> 200 application/json
+message: Project deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/work/labels/{id} -> 200 application/json
+message: Label deleted
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/work/tokens -> 200 application/json
+message: Token created. Copy it now — it cannot be shown again.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    token: string
+    id: number
+    name: string
+    prefix: string
+    scopes: [string]
+    expiresAt: null
+    lastUsedAt: null
+    revokedAt: null
+    isActive: bool
+    createdAt: string
+  }
+  errors: null
+}
+
+GET /api/work/tokens -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    name: string
+    prefix: string
+    scopes: [string]
+    expiresAt: null
+    lastUsedAt: null
+    revokedAt: null
+    isActive: bool
+    createdAt: string
+  }]
+  errors: null
+}
+
+DELETE /api/work/tokens/{id} -> 200 application/json
+message: Token revoked
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/work/admin/users -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    publicId: string
+    username: string
+    email: string
+    isActive: bool
+    createdAt: string
+  }]
+  errors: null
+}
+
+PUT /api/work/admin/users/{guid} -> 200 application/json
+message: User updated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    publicId: string
+    username: string
+    email: string
+    isActive: bool
+    createdAt: string
+  }
+  errors: null
+}
+
+POST /api/work/admin/users/{guid}/reset-password -> 200 application/json
+message: Password reset successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+PATCH /api/work/admin/users/{guid}/deactivate -> 200 application/json
+message: User deactivated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+PATCH /api/work/admin/users/{guid}/activate -> 200 application/json
+message: User activated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/auth/login -> 401 application/json
+message: Invalid email or password
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/auth/login -> 400 application/json
+message: Validation failed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: [{
+    field: string
+    message: string
+  }]
+}
+
+POST /api/work/tasks -> 400 application/json
+message: Validation failed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: [{
+    field: string
+    message: string
+  }]
+}
+
+POST /api/work/tasks -> 400 application/json
+message: Validation failed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: [{
+    field: string
+    message: string
+  }]
+}
+
+POST /api/work/labels -> 200 application/json
+message: Label created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    colorHex: string
+  }
+  errors: null
+}
+
+POST /api/work/labels -> 200 application/json
+message: Label created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    colorHex: string
+  }
+  errors: null
+}
+
+POST /api/work/labels -> 400 application/json
+message: A label named "twice" already exists.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+PUT /api/work/labels/{id} -> 404 application/json
+message: Label not found
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/work/tasks/{guid} -> 404 application/json
+message: Work item not found
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/work/admin/users/{guid} -> 200 application/json
+message: User deleted successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/work/auth/me -> 401 application/json
+message: User not found
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
