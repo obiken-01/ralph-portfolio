@@ -1,0 +1,122 @@
+POST api/Auth/login  access: public
+GET api/Auth/me  access: RalphyAdmin
+POST api/Auth/refresh  access: public
+POST api/Auth/register  access: public
+POST api/Auth/revoke  access: public
+GET api/Comments/post/{postId}  access: public
+POST api/Comments/post/{postId}  access: public
+DELETE api/Comments/{id}  access: RalphyAdmin
+GET api/Locations  access: public
+POST api/Locations  access: RalphyAdmin
+GET api/Locations/all  access: RalphyAdmin
+DELETE api/Locations/{id}  access: RalphyAdmin
+GET api/Locations/{id}  access: public
+PUT api/Locations/{id}  access: RalphyAdmin
+POST api/Photos/dimensions/backfill  access: RalphyAdmin
+GET api/Photos/dimensions/status  access: RalphyAdmin
+GET api/Photos/post/{postId}  access: public
+PUT api/Photos/post/{postId}/order  access: RalphyAdmin
+GET api/Photos/random  access: public
+POST api/Photos/upload/{postId}  access: RalphyAdmin
+DELETE api/Photos/{id}  access: RalphyAdmin
+PATCH api/Photos/{id}  access: RalphyAdmin
+PUT api/Photos/{id}/camera  access: RalphyAdmin
+GET api/Posts  access: public
+POST api/Posts  access: RalphyAdmin
+GET api/Posts/all  access: RalphyAdmin
+GET api/Posts/location/{locationId}  access: public
+DELETE api/Posts/{id}  access: RalphyAdmin
+GET api/Posts/{id}  access: public
+PUT api/Posts/{id}  access: RalphyAdmin
+PUT api/Posts/{id}/publish  access: RalphyAdmin
+PUT api/Posts/{id}/unpublish  access: RalphyAdmin
+GET api/Tags  access: public
+POST api/Tags  access: RalphyAdmin
+GET api/Tags/all  access: RalphyAdmin
+POST api/Tags/assign/{postId}  access: RalphyAdmin
+DELETE api/Tags/remove/{postId}  access: RalphyAdmin
+DELETE api/Tags/{id}  access: RalphyAdmin
+GET api/Tags/{name}/posts  access: public
+GET api/Videos/post/{postId}  access: public
+POST api/Videos/upload/{postId}  access: RalphyAdmin
+DELETE api/Videos/{id}  access: RalphyAdmin
+GET api/about  access: public
+PUT api/about  access: RalphyAdmin
+POST api/about/cover-image  access: RalphyAdmin
+DELETE api/about/cv  access: RalphyAdmin
+POST api/about/cv  access: RalphyAdmin
+POST api/about/experience  access: RalphyAdmin
+DELETE api/about/experience/{id}  access: RalphyAdmin
+PUT api/about/experience/{id}  access: RalphyAdmin
+POST api/about/profile-image  access: RalphyAdmin
+POST api/about/skills  access: RalphyAdmin
+DELETE api/about/skills/{id}  access: RalphyAdmin
+PUT api/about/skills/{id}  access: RalphyAdmin
+POST api/contact  access: public
+GET api/contact/messages  access: RalphyAdmin
+GET api/contact/messages/unread-count  access: RalphyAdmin
+DELETE api/contact/messages/{id}  access: RalphyAdmin
+PATCH api/contact/messages/{id}/read  access: RalphyAdmin
+POST api/shopping-list/parse  access: public  rate limit: shopping-list
+GET api/sitemap.xml  access: public
+GET api/timekeeping/admin/users  access: RalphyAdmin
+POST api/timekeeping/admin/users  access: RalphyAdmin
+DELETE api/timekeeping/admin/users/{publicId}  access: RalphyAdmin
+PUT api/timekeeping/admin/users/{publicId}  access: RalphyAdmin
+PATCH api/timekeeping/admin/users/{publicId}/activate  access: RalphyAdmin
+PATCH api/timekeeping/admin/users/{publicId}/deactivate  access: RalphyAdmin
+POST api/timekeeping/admin/users/{publicId}/reset-password  access: RalphyAdmin
+POST api/timekeeping/auth/login  access: public
+GET api/timekeeping/auth/me  access: WorkUser
+POST api/timekeeping/auth/refresh  access: public
+POST api/timekeeping/auth/revoke  access: public
+GET api/timekeeping/logs  access: WorkRead  rate limit: work-api
+POST api/timekeeping/logs  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/timekeeping/logs/export  access: WorkRead  rate limit: work-api
+DELETE api/timekeeping/logs/{id}  access: WorkRead + WorkWrite  rate limit: work-api
+PUT api/timekeeping/logs/{id}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/accomplishments  access: WorkRead  rate limit: work-api
+GET api/work/admin/users  access: RalphyAdmin
+POST api/work/admin/users  access: RalphyAdmin
+DELETE api/work/admin/users/{publicId}  access: RalphyAdmin
+PUT api/work/admin/users/{publicId}  access: RalphyAdmin
+PATCH api/work/admin/users/{publicId}/activate  access: RalphyAdmin
+PATCH api/work/admin/users/{publicId}/deactivate  access: RalphyAdmin
+POST api/work/admin/users/{publicId}/reset-password  access: RalphyAdmin
+POST api/work/auth/login  access: public
+GET api/work/auth/me  access: WorkUser
+POST api/work/auth/refresh  access: public
+POST api/work/auth/revoke  access: public
+GET api/work/labels  access: WorkRead  rate limit: work-api
+POST api/work/labels  access: WorkRead + WorkWrite  rate limit: work-api
+DELETE api/work/labels/{id:int}  access: WorkRead + WorkWrite  rate limit: work-api
+PUT api/work/labels/{id:int}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/logs  access: WorkRead  rate limit: work-api
+POST api/work/logs  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/logs/export  access: WorkRead  rate limit: work-api
+DELETE api/work/logs/{id}  access: WorkRead + WorkWrite  rate limit: work-api
+PUT api/work/logs/{id}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/projects  access: WorkRead  rate limit: work-api
+POST api/work/projects  access: WorkRead + WorkWrite  rate limit: work-api
+DELETE api/work/projects/{publicId:guid}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/projects/{publicId:guid}  access: WorkRead  rate limit: work-api
+PUT api/work/projects/{publicId:guid}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/projects/{publicId:guid}/members  access: WorkRead  rate limit: work-api
+POST api/work/projects/{publicId:guid}/members  access: WorkRead + WorkWrite  rate limit: work-api
+DELETE api/work/projects/{publicId:guid}/members/{userPublicId:guid}  access: WorkRead + WorkWrite  rate limit: work-api
+PATCH api/work/projects/{publicId:guid}/members/{userPublicId:guid}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/projects/{publicId:guid}/timeline  access: WorkRead  rate limit: work-api
+GET api/work/tasks  access: WorkRead  rate limit: work-api
+POST api/work/tasks  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/tasks/board  access: WorkRead  rate limit: work-api
+GET api/work/tasks/export  access: WorkRead  rate limit: work-api
+DELETE api/work/tasks/{publicId:guid}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/tasks/{publicId:guid}  access: WorkRead  rate limit: work-api
+PUT api/work/tasks/{publicId:guid}  access: WorkRead + WorkWrite  rate limit: work-api
+PATCH api/work/tasks/{publicId:guid}/assignee  access: WorkRead + WorkWrite  rate limit: work-api
+PATCH api/work/tasks/{publicId:guid}/move  access: WorkRead + WorkWrite  rate limit: work-api
+PATCH api/work/tasks/{publicId:guid}/status  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/work/tokens  access: WorkSession  rate limit: work-api
+POST api/work/tokens  access: WorkSession  rate limit: work-api
+DELETE api/work/tokens/{id:int}  access: WorkSession  rate limit: work-api
+GET api/work/users/directory  access: WorkRead  rate limit: work-api

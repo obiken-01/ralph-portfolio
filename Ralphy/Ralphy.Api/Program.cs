@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Ralphy.Application.Common;
 using Ralphy.Application.Extensions;
 using Ralphy.Infrastructure.Data;
@@ -173,19 +173,9 @@ try
             Description = "Enter your JWT token. Example: eyJhbGci..."
         });
 
-        c.AddSecurityRequirement(new OpenApiSecurityRequirement
+        c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
         {
-            {
-                new OpenApiSecurityScheme
-                {
-                    Reference = new OpenApiReference
-                    {
-                        Type = ReferenceType.SecurityScheme,
-                        Id = "Bearer"
-                    }
-                },
-                Array.Empty<string>()
-            }
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
         });
     });
 
@@ -304,3 +294,6 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+// Named so the contract tests can host the real application.
+public partial class Program { }
