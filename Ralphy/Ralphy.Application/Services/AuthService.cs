@@ -27,6 +27,11 @@ namespace Ralphy.Application.Services
 
         public async Task<LoginResponseDto> RegisterAsync(RegisterRequestDto request)
         {
+            // Every account in this table is an admin, so registration exists only
+            // to create the first one on a fresh database.
+            if (await _unitOfWork.Users.AnyExistsAsync())
+                throw new UnauthorizedAccessException("Registration is closed");
+
             // Check if email already exists
             if (await _unitOfWork.Users.EmailExistsAsync(request.Email))
                 throw new InvalidOperationException("Email already exists");

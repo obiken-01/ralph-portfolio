@@ -11,5 +11,7 @@ namespace Ralphy.Domain.Interfaces.Repositories
         Task<bool> EmailExistsAsync(string email);
 
         Task<bool> UsernameExistsAsync(string username);
+
+        Task<bool> AnyExistsAsync();
     }
 }

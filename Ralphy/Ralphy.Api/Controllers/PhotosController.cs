@@ -46,7 +46,7 @@ namespace Ralphy.Api.Controllers
         /// the geotag, capture date and camera settings survive the canvas
         /// round-trip.
         /// </summary>
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPost("upload/{postId}")]
         public async Task<IActionResult> Upload(
             int postId,
@@ -94,7 +94,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<PhotoDto>.Ok(photo, "Photo uploaded successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPatch("{id}")]
         public async Task<IActionResult> Update(
             int id, [FromBody] UpdatePhotoDto request)
@@ -112,7 +112,7 @@ namespace Ralphy.Api.Controllers
         /// Corrects the camera and exposure details. Replaces all of them, so
         /// a field left out is cleared.
         /// </summary>
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPut("{id}/camera")]
         public async Task<IActionResult> UpdateCamera(
             int id, [FromBody] CameraInfoDto request)
@@ -122,7 +122,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<PhotoDto>.Ok(photo, "Camera details updated"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPut("post/{postId}/order")]
         public async Task<IActionResult> Reorder(
             int postId, [FromBody] ReorderPhotosDto request)
@@ -137,7 +137,7 @@ namespace Ralphy.Api.Controllers
         /// How many photos predate dimension recording. Drives the admin
         /// maintenance card, which stays hidden when the answer is zero.
         /// </summary>
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpGet("dimensions/status")]
         public async Task<IActionResult> GetDimensionStatus()
         {
@@ -150,7 +150,7 @@ namespace Ralphy.Api.Controllers
         /// before the app kept them. Idempotent — it only touches rows still
         /// missing them — so it is safe to call until Remaining is zero.
         /// </summary>
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPost("dimensions/backfill")]
         public async Task<IActionResult> BackfillDimensions(
             [FromQuery] int batchSize = 25)
@@ -165,7 +165,7 @@ namespace Ralphy.Api.Controllers
                 result, result.Updated + " photo(s) updated"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

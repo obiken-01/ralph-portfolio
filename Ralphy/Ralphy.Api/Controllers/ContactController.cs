@@ -23,7 +23,7 @@ public class ContactController : ControllerBase
     }
 
     [HttpGet("messages")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> GetMessages()
     {
         var messages = await _contactService.GetAllMessagesAsync();
@@ -31,7 +31,7 @@ public class ContactController : ControllerBase
     }
 
     [HttpGet("messages/unread-count")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> GetUnreadCount()
     {
         var count = await _contactService.GetUnreadCountAsync();
@@ -39,7 +39,7 @@ public class ContactController : ControllerBase
     }
 
     [HttpPatch("messages/{id}/read")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> MarkAsRead(int id)
     {
         await _contactService.MarkAsReadAsync(id);
@@ -47,7 +47,7 @@ public class ContactController : ControllerBase
     }
 
     [HttpDelete("messages/{id}")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> DeleteMessage(int id)
     {
         await _contactService.DeleteMessageAsync(id);

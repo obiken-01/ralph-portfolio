@@ -21,5 +21,8 @@ namespace Ralphy.Infrastructure.Data.Repositories
 
         public async Task<bool> UsernameExistsAsync(string username) =>
             await _dbSet.AnyAsync(u => u.Username == username);
+
+        public async Task<bool> AnyExistsAsync() =>
+            await _dbSet.AnyAsync();
     }
 }

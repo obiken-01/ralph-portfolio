@@ -39,7 +39,7 @@ namespace Ralphy.Api.Controllers
         }
 
         /// <summary>Every tag, for the admin picker — unused ones included.</summary>
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpGet("all")]
         public async Task<IActionResult> GetAll()
         {
@@ -54,7 +54,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<IEnumerable<PostDto>>.Ok(posts));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTagDto request)
         {
@@ -68,7 +68,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<TagDto>.Ok(tag, "Tag created successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPost("assign/{postId}")]
         public async Task<IActionResult> AssignTags(
             int postId, [FromBody] AssignTagDto request)
@@ -79,7 +79,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse.OkMessage("Tags assigned successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpDelete("remove/{postId}")]
         public async Task<IActionResult> RemoveTags(int postId)
         {
@@ -89,7 +89,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse.OkMessage("Tags removed successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

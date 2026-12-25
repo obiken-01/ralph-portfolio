@@ -34,6 +34,10 @@ public sealed class TestDb : IDisposable
         _connection = new SqliteConnection("DataSource=:memory:");
         _connection.Open();
 
+        // Postgres generates public ids with this function; SQLite has no such thing.
+        _connection.CreateFunction(
+            "gen_random_uuid", () => Guid.NewGuid().ToString().ToUpperInvariant());
+
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseSqlite(_connection)
             .Options;

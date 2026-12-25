@@ -27,7 +27,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<IEnumerable<PhotoDto>>.Ok(videos));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPost("upload/{postId}")]
         public async Task<IActionResult> Upload(
             int postId,
@@ -46,7 +46,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<PhotoDto>.Ok(video, "Video uploaded successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
