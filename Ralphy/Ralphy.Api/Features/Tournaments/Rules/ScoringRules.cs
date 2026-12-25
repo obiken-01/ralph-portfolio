@@ -11,10 +11,11 @@ public readonly record struct GameScore(int Home, int Away)
 /// <summary>
 /// How a match is won. A set is a game that ends at 6, 7-5 or 7-6; every other
 /// game goes to <paramref name="Points"/>, win by 2, up to <paramref name="Cap"/>.
+/// With <paramref name="IsRally"/> every rally scores; without it only the serving side can.
 /// </summary>
 public sealed record ScoringRule(
     string Key, Sport Sport, string Label, int BestOf, int Points,
-    int? Cap = null, bool IsSets = false, bool FinalSetIsTiebreak = false)
+    int? Cap = null, bool IsSets = false, bool FinalSetIsTiebreak = false, bool IsRally = true)
 {
     public int GamesToWin => BestOf / 2 + 1;
     public string GameWord => IsSets ? "Set" : "Game";
@@ -39,10 +40,14 @@ public static class ScoringRules
         new("tabletennis-3x11", Sport.TableTennis, "Best of 3 to 11", 3, 11),
         new("tabletennis-7x11", Sport.TableTennis, "Best of 7 to 11", 7, 11),
 
-        new("pickleball-1x11", Sport.Pickleball, "One game to 11", 1, 11),
-        new("pickleball-3x11", Sport.Pickleball, "Best of 3 to 11", 3, 11),
-        new("pickleball-1x15", Sport.Pickleball, "One game to 15", 1, 15),
-        new("pickleball-1x21", Sport.Pickleball, "One game to 21", 1, 21),
+        new("pickleball-1x11", Sport.Pickleball, "One game to 11", 1, 11, IsRally: false),
+        new("pickleball-3x11", Sport.Pickleball, "Best of 3 to 11", 3, 11, IsRally: false),
+        new("pickleball-1x15", Sport.Pickleball, "One game to 15", 1, 15, IsRally: false),
+        new("pickleball-1x21", Sport.Pickleball, "One game to 21", 1, 21, IsRally: false),
+        new("pickleball-1x11-rally", Sport.Pickleball, "One game to 11, a point on every rally", 1, 11),
+        new("pickleball-3x11-rally", Sport.Pickleball, "Best of 3 to 11, a point on every rally", 3, 11),
+        new("pickleball-1x15-rally", Sport.Pickleball, "One game to 15, a point on every rally", 1, 15),
+        new("pickleball-1x21-rally", Sport.Pickleball, "One game to 21, a point on every rally", 1, 21),
     ];
 
     public static ScoringRule? Find(string? key) => All.FirstOrDefault(r => r.Key == key);

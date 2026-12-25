@@ -25,6 +25,9 @@ public class BattleLine : BaseEntity
     public MatchOutcome Outcome { get; set; }
     public string Scores { get; set; } = string.Empty;
 
+    /// <inheritdoc cref="Match.LiveScore"/>
+    public string? LiveScore { get; set; }
+
     public int MatchId { get; set; }
     public Match Match { get; set; } = null!;
 }

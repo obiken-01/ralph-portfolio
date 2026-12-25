@@ -37,6 +37,9 @@ public class Match : BaseEntity
     /// <summary>Home first: "15-11 13-15 15-9". Empty for a group battle.</summary>
     public string Scores { get; set; } = string.Empty;
 
+    /// <summary>The score so far while someone keeps it: "11-7 4-3", in tennis "6-4 2-1|30-15".</summary>
+    public string? LiveScore { get; set; }
+
     public bool LineupsPublished { get; set; }
 
     public int DivisionId { get; set; }

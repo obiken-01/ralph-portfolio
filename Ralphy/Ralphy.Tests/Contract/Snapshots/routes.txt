@@ -108,8 +108,13 @@ PUT api/tournaments/matches/{id:int}/lines/{number:int}/result  access: Organize
 PUT api/tournaments/matches/{id:int}/lineups  access: Organizer
 DELETE api/tournaments/matches/{id:int}/result  access: Organizer
 PUT api/tournaments/matches/{id:int}/result  access: Organizer
+DELETE api/tournaments/matches/{id:int}/scorer  access: Organizer
+POST api/tournaments/matches/{id:int}/scorer  access: Organizer
 DELETE api/tournaments/players/{id:int}  access: Organizer
 PUT api/tournaments/players/{id:int}  access: Organizer
+GET api/tournaments/public/scoresheets/{code}  access: Organizer
+PUT api/tournaments/public/scoresheets/{code}  access: Organizer
+POST api/tournaments/public/scoresheets/{code}/finish  access: Organizer
 GET api/tournaments/public/sign-ups/{code}  access: Organizer
 GET api/tournaments/public/{slug}  access: public
 POST api/tournaments/public/{slug}/divisions/{id:int}/sign-ups  access: Organizer  rate limit: sign-ups

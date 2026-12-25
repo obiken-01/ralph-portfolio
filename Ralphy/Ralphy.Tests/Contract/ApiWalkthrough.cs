@@ -34,6 +34,7 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
         await TournamentSetupAsync();
         await TournamentPlayAsync();
         await TournamentSignUpAsync();
+        await TournamentScoringAsync();
         await RefusalsAsync();
     }
 
@@ -464,6 +465,36 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
         await Send("POST", $"{root}/entries/{team}/players/{waiting[2]}", token: Organizer);
     }
 
+    private async Task TournamentScoringAsync()
+    {
+        const string root = "/api/tournaments";
+        var tournament = await Send("POST", root,
+            new { name = "Open", startDate = "2027-02-06", endDate = "2027-02-06", venue = "Gym" }, Organizer);
+        var division = Id(await Send("POST", $"{root}/{Id(tournament)}/divisions", new
+        {
+            name = "Singles", sport = "Tennis", type = "Singles", scoring = "tennis-1set",
+        }, Organizer));
+        await Send("POST", $"{root}/divisions/{division}/entries", Entries(2), Organizer);
+        await Send("POST", $"{root}/divisions/{division}/draw", token: Organizer);
+        var draw = await Send("POST", $"{root}/divisions/{division}/draw/publish", token: Organizer);
+        var match = $"{root}/matches/{draw.GetProperty("data").GetProperty("matches")[0].GetProperty("id")}";
+
+        var sheet = $"{root}/public/scoresheets/{Text(await Send("POST", $"{match}/scorer", token: Organizer), "code")}";
+        await Send("GET", sheet);
+        object Save(int version) => new
+        {
+            version, log = new { events = new[] { "H" } }, scores = new[] { new { home = 0, away = 0 } }, points = "15-0",
+        };
+        await Send("PUT", sheet, Save(0));
+        await Send("PUT", sheet, Save(0)); // a phone that is behind
+        await Send("GET", sheet);
+        await Send("GET", $"{root}/public/{Text(tournament, "slug")}");
+        await Send("POST", $"{sheet}/finish",
+            new { outcome = "Played", scores = new[] { new { home = 6, away = 3 } } });
+        await Send("DELETE", $"{match}/scorer", token: Organizer);
+        await Send("GET", sheet);
+    }
+
     /// <summary>The failures clients read: field errors, not found, wrong login.</summary>
     private async Task RefusalsAsync()
     {
@@ -525,8 +556,9 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
     }
 
     private static string WithoutIds(string url) => string.Join('/', url.Split('?')[0].Split('/')
-        .Select((part, i) => url.StartsWith("/api/tournaments/public/sign-ups/") && i == 5 ? "{code}"
-            : url.StartsWith("/api/tournaments/public/") && i == 4 && part != "sign-ups" ? "{slug}"
+        .Select((part, i) => url.StartsWith("/api/tournaments/public/") && i == 5
+                && url.Split('/')[4] is "sign-ups" or "scoresheets" ? "{code}"
+            : url.StartsWith("/api/tournaments/public/") && i == 4 && part is not ("sign-ups" or "scoresheets") ? "{slug}"
             : int.TryParse(part, out _) ? "{id}" : Guid.TryParse(part, out _) ? "{guid}" : part));
 
     private static string Id(JsonElement response) => Text(response, "id");

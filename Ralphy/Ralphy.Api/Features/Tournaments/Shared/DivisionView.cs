@@ -12,7 +12,8 @@ public record PlayerView(
 public record EntryView(int Id, string Name, int? Seed, int? Lot, List<PlayerView> Players);
 
 public record ScoringView(
-    string Key, Sport Sport, string Label, int BestOf, int Points, int? Cap, bool IsSets, bool FinalSetIsTiebreak);
+    string Key, Sport Sport, string Label, int BestOf, int Points, int? Cap, bool IsSets, bool FinalSetIsTiebreak,
+    bool IsRally);
 
 public record BattleRulesView(
     int TeamMin, int TeamMax, int Doubles, int Singles, int MaxMatchesPerPlayer,
@@ -21,9 +22,21 @@ public record BattleRulesView(
 /// <summary>One side of a match. Without an entry yet, the name says where it comes from.</summary>
 public record SideView(int? EntryId, string Name);
 
+/// <summary>The score of a match that is being played. Points are tennis only, such as 30-15.</summary>
+public record LiveView(List<GameScore> Scores, string? Points)
+{
+    internal static LiveView? Of(string? score, Side? winner)
+    {
+        if (score is null || winner is not null)
+            return null;
+        var parts = score.Split('|');
+        return new(ScoringRules.Parse(parts[0]), parts.ElementAtOrDefault(1));
+    }
+}
+
 public record LineView(
     int Number, bool IsDoubles, bool IsDecider, List<PlayerView> Home, List<PlayerView> Away,
-    Side? Winner, MatchOutcome Outcome, List<GameScore> Scores);
+    Side? Winner, MatchOutcome Outcome, List<GameScore> Scores, LiveView? Live);
 
 public record BattleView(
     int HomeWon, int AwayWon, bool NeedsDecider, bool LineupsPublished, List<LineView> Lines);
@@ -31,7 +44,7 @@ public record BattleView(
 public record MatchView(
     int Id, MatchStage Stage, int? GroupNumber, int Round, int Position, string RoundName,
     SideView Home, SideView Away, bool IsBye, Side? Winner, MatchOutcome Outcome,
-    List<GameScore> Scores, BattleView? Battle);
+    List<GameScore> Scores, LiveView? Live, BattleView? Battle);
 
 public record RowView(
     int EntryId, string Name, int Won, int Lost, int GameDifference, int PointDifference,
@@ -58,7 +71,7 @@ public record DivisionView(
 public static class DivisionViews
 {
     public static ScoringView ToView(this ScoringRule r) =>
-        new(r.Key, r.Sport, r.Label, r.BestOf, r.Points, r.Cap, r.IsSets, r.FinalSetIsTiebreak);
+        new(r.Key, r.Sport, r.Label, r.BestOf, r.Points, r.Cap, r.IsSets, r.FinalSetIsTiebreak, r.IsRally);
 
     /// <summary>
     /// The whole division. The public version leaves out levels, unpaired players, sign-ups,
@@ -103,13 +116,14 @@ public static class DivisionViews
                 m.Stage == MatchStage.Group ? $"Round {m.Round}" : RoundName(m.Round, rounds),
                 Side(m.HomeEntryId, m.HomeSource, m, m.Position * 2),
                 Side(m.AwayEntryId, m.AwaySource, m, m.Position * 2 + 1),
-                m.IsBye, m.WinnerSide, m.Outcome, ScoringRules.Parse(m.Scores),
+                m.IsBye, m.WinnerSide, m.Outcome, ScoringRules.Parse(m.Scores), LiveView.Of(m.LiveScore, m.WinnerSide),
                 score is null ? null : new(score.HomeWon, score.AwayWon, score.NeedsDecider, m.LineupsPublished,
                     showLines
                         ? m.Lines.OrderBy(l => l.Number).Select(l => new LineView(
                             l.Number, l.IsDoubles, l.IsDecider,
                             Players(l.HomePlayer1, l.HomePlayer2), Players(l.AwayPlayer1, l.AwayPlayer2),
-                            l.WinnerSide, l.Outcome, ScoringRules.Parse(l.Scores))).ToList()
+                            l.WinnerSide, l.Outcome, ScoringRules.Parse(l.Scores),
+                            LiveView.Of(l.LiveScore, l.WinnerSide))).ToList()
                         : []));
         }
 
@@ -146,6 +160,10 @@ public static class DivisionViews
                     return new SignUpView(s.Id, s.Code, state, place, s.CreatedAt, s.TeamName, s.People());
                 }).ToList());
     }
+
+    internal static string PlaceOf(Match match, Division division) => match.Stage == MatchStage.Group
+        ? $"{(division.DrawType == DrawType.RoundRobin ? "" : $"Group {(char)('A' + match.GroupNumber!.Value)}, ")}Round {match.Round}"
+        : RoundName(match.Round, division.Matches.Where(m => m.Stage == MatchStage.Knockout).Max(m => m.Round));
 
     private static string RoundName(int round, int rounds) => (rounds - round) switch
     {

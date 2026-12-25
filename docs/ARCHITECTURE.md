@@ -78,6 +78,12 @@ a `Player` before the organizer approves. "Waitlisted" is not stored: `SignUpRul
 works it out from the limit, the places taken and the order of the pending sign-ups,
 so people move up on their own when a place frees.
 
+Keeping score (`Scoring/`): the scorer's phone works out who serves and what the score
+is, because it has to answer at once and without signal. The API keeps its list of
+rallies as it is (`Scoresheet.Log`), the live score for the public page
+(`Match.LiveScore`), and checks the final score with `ScoringRules`. Taps go past the
+division's concurrency token on purpose; `Scoresheet.Version` guards them instead.
+
 ### Domain entities
 
 | Entity | Notes |
@@ -91,7 +97,7 @@ so people move up on their own when a place frees.
 | `ContactMessage` | Messages from the About-page contact form (read/unread). |
 | `User`, `RefreshToken` | Admin auth (JWT access + refresh tokens). |
 | `WorkUser`, `TimeLog` | The Work module (formerly Timekeeping): a separate lightweight system with its own auth (`/api/work/*`), user management and CSV export. Its CLR types live under `Entities/Work/`; the physical tables are still named `TimekeepingUsers`/`TimeLogs`, pinned via `ToTable`. |
-| `TournamentOrganizer`, `Tournament`, `Division`, `Entry`, `Player`, `SignUp`, `Match`, `BattleLine` | The tournament site: its own accounts, draws and results. Types live under `Entities/Tournaments/`, tables are prefixed `Tournament`. |
+| `TournamentOrganizer`, `Tournament`, `Division`, `Entry`, `Player`, `SignUp`, `Scoresheet`, `Match`, `BattleLine` | The tournament site: its own accounts, draws and results. Types live under `Entities/Tournaments/`, tables are prefixed `Tournament`. |
 
 ### Entity relationships
 

@@ -70,6 +70,8 @@ public sealed class TournamentFlowTests : IAsyncLifetime
             ("PUT", $"/entries/{entry}", new { seed = 1 }),
             ("PUT", $"/players/{player}", someone),
             ("PUT", $"/matches/{match}/result", played),
+            ("POST", $"/matches/{match}/scorer", null),
+            ("DELETE", $"/matches/{match}/scorer", null),
             ("PUT", $"/divisions/{Id(division)}/sign-up", new { isOpen = false }),
         })
         {
@@ -530,6 +532,122 @@ public sealed class TournamentFlowTests : IAsyncLifetime
         foreach (var what in new[] { "approve", "decline" })
             (await Send("POST", $"/sign-ups/{id}/{what}", null, other)).Status.Should().Be(HttpStatusCode.NotFound);
         (await Send("GET", "/public/sign-ups/not-a-code", null, null)).Status.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    // ── Keeping score ────────────────────────────────────────────────
+
+    private async Task<string> ScorerAsync(JsonElement match, int line = 0) =>
+        "/public/scoresheets/" + (await Ok("POST", $"/matches/{Id(match)}/scorer?line={line}"))
+            .GetProperty("code").GetString();
+
+    private Task<(HttpStatusCode Status, JsonElement Body)> Tap(
+        string sheet, int version, int home, int away, string? points = null) =>
+        Send("PUT", sheet, new
+        {
+            version, log = new { events = new string('H', version + 1) }, scores = new[] { new { home, away } }, points,
+        }, null);
+
+    private static object Played(int home, int away) =>
+        new { outcome = "Played", scores = new[] { new { home, away } } };
+
+    [Fact]
+    public async Task A_second_phone_goes_on_where_the_first_stopped()
+    {
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 2));
+        var match = Match(division, 1, 0);
+        var sheet = await ScorerAsync(match);
+        (await ScorerAsync(match)).Should().Be(sheet, "asking again gives the same link");
+
+        (await Tap(sheet, 0, 1, 0)).Status.Should().Be(HttpStatusCode.OK);
+        (await Tap(sheet, 1, 2, 0)).Body.GetProperty("data").GetProperty("version").GetInt32().Should().Be(2);
+
+        var (_, second) = await Send("GET", sheet, null, null);
+        second.GetProperty("data").GetProperty("version").GetInt32().Should().Be(2);
+        second.GetProperty("data").GetProperty("log").GetProperty("events").GetString().Should().Be("HH");
+
+        (await Tap(sheet, 2, 3, 0)).Status.Should().Be(HttpStatusCode.OK);
+        (await Tap(sheet, 2, 2, 1)).Status.Should().Be(HttpStatusCode.Conflict, "the first phone is behind now");
+
+        var live = (await Public()).GetProperty("matches")[0].GetProperty("live");
+        live.GetProperty("scores")[0].GetProperty("home").GetInt32().Should().Be(3);
+
+        (await Tap(sheet, 3, -1, 0)).Status.Should().Be(HttpStatusCode.BadRequest);
+        (await Tap(sheet, 3, 1, 0, "<b>")).Status.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Finishing_enters_the_result_once_and_only_the_organizer_changes_it()
+    {
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 4));
+        var match = Match(division, 1, 0);
+        var sheet = await ScorerAsync(match);
+        await Tap(sheet, 0, 10, 4);
+
+        (await Send("POST", $"{sheet}/finish", Played(10, 4), null)).Status.Should().Be(HttpStatusCode.BadRequest);
+        for (var i = 0; i < 2; i++) // the phone may not have heard the first answer
+            (await Send("POST", $"{sheet}/finish", Played(11, 4), null)).Status.Should().Be(HttpStatusCode.OK);
+        (await Send("POST", $"{sheet}/finish", Played(4, 11), null)).Status.Should().Be(HttpStatusCode.BadRequest);
+        (await Tap(sheet, 1, 0, 0)).Status.Should().Be(HttpStatusCode.BadRequest);
+
+        division = await Reload(division);
+        EntryId(Match(division, 2, 0), "home").Should().Be(EntryId(match, "home"), "the winner goes through");
+        Match(division, 1, 0).GetProperty("live").ValueKind.Should().Be(JsonValueKind.Null);
+
+        // The organizer takes it back, and the scorer can go on.
+        division = await Ok("DELETE", $"/matches/{Id(match)}/result");
+        Match(division, 1, 0).GetProperty("live").ValueKind.Should().Be(JsonValueKind.Null);
+        (await Tap(sheet, 1, 10, 5)).Status.Should().Be(HttpStatusCode.OK);
+
+        await Ok("DELETE", $"/matches/{Id(match)}/scorer");
+        (await Send("GET", sheet, null, null)).Status.Should().Be(HttpStatusCode.NotFound);
+        (await ScorerAsync(match)).Should().NotBe(sheet);
+    }
+
+    [Fact]
+    public async Task Other_players_start_with_an_empty_sheet()
+    {
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 4));
+        var match = Match(division, 1, 0);
+        var sheet = await ScorerAsync(match);
+        await Tap(sheet, 0, 1, 0);
+
+        await Ok("POST", $"/divisions/{Id(division)}/draw/swap", new
+        {
+            entry1Id = EntryId(match, "home"), entry2Id = EntryId(Match(division, 1, 1), "home"),
+        });
+        var (_, body) = await Send("GET", sheet, null, null);
+        body.GetProperty("data").GetProperty("log").ValueKind.Should().Be(JsonValueKind.Null);
+        (await Public()).GetProperty("matches")[0].GetProperty("live").ValueKind.Should().Be(JsonValueKind.Null);
+        (await Tap(sheet, 1, 1, 0)).Status.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Each_match_in_a_battle_has_its_own_link()
+    {
+        var (division, match) = await BattleAsync(new { battleDoubles = 1, battleSingles = 1 });
+        var (home, away) = (Team(division, match, "home"), Team(division, match, "away"));
+        (await Send("POST", $"/matches/{Id(match)}/scorer?line=1")).Status.Should().Be(HttpStatusCode.BadRequest);
+        await Ok("PUT", $"/matches/{Id(match)}/lineups", new
+        {
+            lines = new object[]
+            {
+                new { homePlayerIds = home.Take(2), awayPlayerIds = away.Take(2) },
+                new { homePlayerIds = home.Skip(2).Take(1), awayPlayerIds = away.Skip(2).Take(1) },
+            },
+            publish = true,
+        });
+        (await Send("POST", $"/matches/{Id(match)}/scorer")).Status.Should().Be(HttpStatusCode.NotFound);
+
+        var (one, two) = (await ScorerAsync(match, 1), await ScorerAsync(match, 2));
+        one.Should().NotBe(two);
+        var (_, body) = await Send("GET", one, null, null);
+        body.GetProperty("data").GetProperty("home").GetProperty("players").GetArrayLength().Should().Be(2);
+
+        await Tap(two, 0, 3, 2);
+        await Send("POST", $"{one}/finish", Played(11, 5), null);
+        var lines = Match(await Reload(division), 1, 0).GetProperty("battle").GetProperty("lines");
+        lines[0].GetProperty("winner").GetString().Should().Be("Home");
+        lines[1].GetProperty("live").GetProperty("scores")[0].GetProperty("away").GetInt32().Should().Be(2);
     }
 
     // ── Public page ──────────────────────────────────────────────────
