@@ -2,7 +2,7 @@
 
 Ralphy is a two-part application in one repository:
 
-1. **Ralphy API** — .NET 9 Web API, clean architecture, PostgreSQL, Cloudinary media storage.
+1. **Ralphy API** — .NET 10 Web API, clean architecture, PostgreSQL, Cloudinary media storage.
 2. **Ralphy Web** — React 19 SPA (Vite + Tailwind CSS 4) with a public travel-blog site and a JWT-protected admin area.
 
 The backend also serves **external consumers** — currently the [php-currency-converter-app](https://github.com/obiken-01/php-currency-converter-app) (Netlify) uses the API-key-protected shopping-list endpoint.

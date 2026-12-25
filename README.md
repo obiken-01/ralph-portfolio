@@ -4,7 +4,7 @@ A personal travel blog / vlog and portfolio by **Ralph Alcaide** ([@lakbayOksi](
 
 | | |
 |---|---|
-| **Backend** | .NET 9 Web API (clean architecture: Domain / Application / Infrastructure / Api) |
+| **Backend** | .NET 10 Web API (clean architecture: Domain / Application / Infrastructure / Api) |
 | **Frontend** | React 19 + Vite + Tailwind CSS 4 (SPA served by nginx) |
 | **Database** | PostgreSQL 16 (EF Core, auto-migrated on startup) |
 | **Media storage** | Cloudinary (photos + videos) |
