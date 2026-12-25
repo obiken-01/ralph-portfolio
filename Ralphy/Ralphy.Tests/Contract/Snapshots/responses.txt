@@ -2144,6 +2144,8 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    logo: null
+    logos: []
     divisions: []
   }
   errors: null
@@ -2162,6 +2164,54 @@ message: Tournament saved
     startDate: string
     endDate: string
     venue: string
+    logo: null
+    logos: []
+    divisions: []
+  }
+  errors: null
+}
+
+PUT /api/tournaments/{id}/logo -> 200 application/json
+message: Logo saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    logo: null
+    logos: [{
+      name: string
+      logo: string
+    }]
+    divisions: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/{id}/logo/upload -> 200 application/json
+message: Logo saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    logo: string
+    logos: [{
+      name: string
+      logo: string
+    }]
     divisions: []
   }
   errors: null
@@ -2292,6 +2342,11 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    logo: string
+    logos: [{
+      name: string
+      logo: string
+    }]
     divisions: [{
       id: number
       name: string
@@ -2316,6 +2371,11 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    logo: string
+    logos: [{
+      name: string
+      logo: string
+    }]
     divisions: [{
       id: number
       name: string
@@ -2940,6 +3000,8 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    logo: null
+    logos: []
     divisions: []
   }
   errors: null
@@ -4866,6 +4928,8 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    logo: null
+    logos: []
     divisions: [{
       id: number
       name: string
@@ -5109,6 +5173,8 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    logo: null
+    logos: []
     divisions: []
   }
   errors: null
@@ -5298,6 +5364,7 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    logo: null
     divisions: [{
       id: number
       name: string
@@ -5330,6 +5397,7 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    logo: null
     divisionName: string
     state: string
     waitlistPlace: number
@@ -5908,6 +5976,8 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    logo: null
+    logos: []
     divisions: []
   }
   errors: null
@@ -6352,6 +6422,8 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    logo: null
+    logos: []
     divisions: [{
       id: number
       name: string

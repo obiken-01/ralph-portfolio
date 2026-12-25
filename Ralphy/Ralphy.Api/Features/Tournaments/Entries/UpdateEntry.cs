@@ -1,4 +1,5 @@
 using FluentValidation;
+using Ralphy.Api.Features.Tournaments.Logos;
 using Ralphy.Api.Features.Tournaments.Shared;
 using Ralphy.Domain.Enums.Tournaments;
 using Ralphy.Infrastructure.Data;
@@ -37,6 +38,7 @@ public class UpdateEntry(AppDbContext db)
             if (string.IsNullOrEmpty(name))
                 throw new InvalidOperationException("Give the team a name.");
             Teams.EnsureNameIsFree(division, name, except: id);
+            await db.FollowTeamAsync(division.TournamentId, id, entry.TeamName, name, ct);
             entry.TeamName = name;
         }
 

@@ -15,7 +15,7 @@ internal static class OwnedDivisions
 {
     public static async Task<Tournament> OwnedTournamentAsync(
         this AppDbContext db, int id, int organizerId, CancellationToken ct) =>
-        await db.Tournaments.Include(t => t.Divisions)
+        await db.Tournaments.Include(t => t.Divisions).Include(t => t.Logos)
             .FirstOrDefaultAsync(t => t.Id == id && t.OrganizerId == organizerId, ct)
         ?? throw new KeyNotFoundException("Tournament not found");
 

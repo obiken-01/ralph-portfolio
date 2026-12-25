@@ -30,6 +30,15 @@ internal static class TournamentModel
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.Entity<TournamentLogo>(entity =>
+        {
+            entity.ToTable("TournamentLogos");
+            entity.Property(l => l.Name).HasMaxLength(100);
+            entity.Property(l => l.Logo).HasMaxLength(500);
+            entity.Property(l => l.PublicId).HasMaxLength(200);
+            entity.HasIndex(l => new { l.TournamentId, l.Name }).IsUnique();
+        });
+
         modelBuilder.Entity<Division>(entity =>
         {
             entity.ToTable("TournamentDivisions");

@@ -682,6 +682,100 @@ public sealed class TournamentFlowTests : IAsyncLifetime
         (await Send("GET", $"/public/{_slug}", null, null)).Status.Should().Be(HttpStatusCode.NotFound);
     }
 
+    // ── Logos ────────────────────────────────────────────────────────
+
+    private const string Picture = "https://res.cloudinary.com/demo/image/upload/new.jpg";
+
+    [Fact]
+    public async Task The_tournament_and_its_clubs_can_each_have_a_ready_made_or_an_uploaded_logo()
+    {
+        await AddPlayers(await DivisionAsync(new { type = "Singles" }), 2); // club Picklers
+
+        await UploadLogo(null);
+        await Logo("picklers", "ball-blue");
+        var saved = await Logo("Not in this event", "star-navy");
+        saved.GetProperty("logo").GetString().Should().Be(Picture);
+        saved.GetProperty("logos").GetArrayLength().Should().Be(2);
+
+        var shown = await PublicLogos();
+        shown.Should().Equal(("picklers", "ball-blue"));
+
+        (await Logo(null, null)).GetProperty("logo").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task A_name_has_one_logo_however_it_is_typed()
+    {
+        await Logo("Picklers", "ball-blue");
+        var saved = await UploadLogo(" PICKLERS ");
+
+        var logo = saved.GetProperty("logos").EnumerateArray().Should().ContainSingle().Subject;
+        logo.GetProperty("logo").GetString().Should().Be(Picture);
+    }
+
+    [Fact]
+    public async Task A_hidden_club_does_not_come_out_through_its_logo()
+    {
+        await AddPlayers(await DivisionAsync(new { type = "Singles", hidePlaces = true }), 2);
+        await Logo("Picklers", "ball-blue");
+
+        (await PublicLogos()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_renamed_team_keeps_its_logo()
+    {
+        var (division, _) = await BattleAsync(new { });
+        await Logo("Net Setters", "ball-blue");
+        var team = division.GetProperty("entries").EnumerateArray()
+            .Single(e => e.GetProperty("name").GetString() == "Net Setters");
+
+        await Ok("PUT", $"/entries/{Id(team)}", new { teamName = "Net Getters" });
+
+        (await PublicLogos()).Should().Equal(("Net Getters", "ball-blue"));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/a.png")]
+    [InlineData("Ball Blue")]
+    public async Task A_chosen_logo_must_be_a_key_and_not_an_address(string preset)
+    {
+        var (status, _) = await Send("PUT", $"/{_tournament}/logo", new { preset });
+        status.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Another_organizer_cannot_change_a_logo()
+    {
+        var other = await OrganizerAsync("two@example.com");
+        var (status, _) = await Send("PUT", $"/{_tournament}/logo", new { preset = "ball-blue" }, other);
+        status.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    private Task<JsonElement> Logo(string? name, string? preset) =>
+        Ok("PUT", $"/{_tournament}/logo", new { name, preset });
+
+    private async Task<JsonElement> UploadLogo(string? name)
+    {
+        var form = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "logo.png" } };
+        if (name is not null)
+            form.Add(new StringContent(name), "name");
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post, $"/api/tournaments/{_tournament}/logo/upload") { Content = form };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _organizer);
+
+        using var response = await _client.SendAsync(request);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data");
+    }
+
+    private async Task<List<(string?, string?)>> PublicLogos()
+    {
+        var (_, body) = await Send("GET", $"/public/{_slug}", null, null);
+        return body.GetProperty("data").GetProperty("logos").EnumerateArray()
+            .Select(l => (l.GetProperty("name").GetString(), l.GetProperty("logo").GetString())).ToList();
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────
 
     private async Task<string> OrganizerAsync(string email)

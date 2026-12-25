@@ -37,6 +37,7 @@ namespace Ralphy.Infrastructure.Data
         public DbSet<PersonalAccessToken> PersonalAccessTokens => Set<PersonalAccessToken>();
         public DbSet<TournamentOrganizer> TournamentOrganizers => Set<TournamentOrganizer>();
         public DbSet<Tournament> Tournaments => Set<Tournament>();
+        public DbSet<TournamentLogo> TournamentLogos => Set<TournamentLogo>();
         public DbSet<Division> TournamentDivisions => Set<Division>();
         public DbSet<Entry> TournamentEntries => Set<Entry>();
         public DbSet<Player> TournamentPlayers => Set<Player>();

@@ -1,3 +1,4 @@
+using Ralphy.Api.Features.Tournaments.Logos;
 using Ralphy.Domain.Entities.Tournaments;
 using Ralphy.Domain.Enums.Tournaments;
 
@@ -7,12 +8,13 @@ public record DivisionSummary(int Id, string Name, Sport Sport, DivisionType Typ
 
 public record TournamentView(
     int Id, string Name, string Slug, DateOnly StartDate, DateOnly EndDate, string Venue,
-    List<DivisionSummary> Divisions);
+    string? Logo, List<LogoView> Logos, List<DivisionSummary> Divisions);
 
 internal static class TournamentViews
 {
     public static TournamentView ToView(this Tournament t) =>
         new(t.Id, t.Name, t.Slug, t.StartDate, t.EndDate, t.Venue,
+            t.OwnLogo(), t.Logos.ToViews(),
             t.Divisions.OrderBy(d => d.Id)
                 .Select(d => new DivisionSummary(d.Id, d.Name, d.Sport, d.Type, d.DrawStatus)).ToList());
 }
