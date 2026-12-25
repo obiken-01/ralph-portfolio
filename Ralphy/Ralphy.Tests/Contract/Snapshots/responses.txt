@@ -2040,18 +2040,17 @@ message: Validation failed
   }]
 }
 
-POST /api/work/labels -> 200 application/json
-message: Label created
+POST /api/work/labels -> 400 application/json
+message: Validation failed
 {
   success: bool
   statusCode: number
   message: string
-  data: {
-    id: number
-    name: string
-    colorHex: string
-  }
-  errors: null
+  data: null
+  errors: [{
+    field: string
+    message: string
+  }]
 }
 
 POST /api/work/labels -> 200 application/json

@@ -208,7 +208,7 @@ wire as names (`InProgress`, `Urgent`), not ints.
 | PATCH | `/work/tasks/{publicId}/status` · `/assignee` | Assignee must be a project member |
 | DELETE | `/work/tasks/{publicId}` | |
 | GET | `/work/tasks/export` | CSV of the filtered set |
-| CRUD | `/work/labels[/{id}]` | Workspace-wide, lowercase, unique |
+| CRUD | `/work/labels[/{id}]` | Workspace-wide, lowercase, unique. Name required (max 50); `colorHex` must be six-digit hex like `#9E9E9E` |
 | GET | `/work/users/directory` | Names and ids only — for assignee pickers |
 | GET | `/work/accomplishments` `?from=&to=` | **Always self-scoped.** Per-day, for the DTR report |
 

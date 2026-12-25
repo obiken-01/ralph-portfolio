@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Ralphy.Api.Controllers.Work;
+using Ralphy.Api.Features.Work.Labels;
 using System.Reflection;
 using Xunit;
 
@@ -12,18 +13,19 @@ namespace Ralphy.Tests;
 ///
 /// A bare [Authorize] is the specific mistake this catches: it proves a token is
 /// signed, not which identity space its `sub` belongs to, and that is exactly how
-/// a Ralphy admin could once read a work user's time logs. A new controller added
-/// to this namespace inherits none of that reasoning, so the rule is asserted
-/// rather than left to review.
+/// a Ralphy admin could once read a work user's time logs. A new controller under
+/// api/work inherits none of that reasoning, so the rule is asserted rather than
+/// left to review.
 /// </summary>
 public class WorkApiSurfaceTests
 {
     private static IEnumerable<Type> WorkControllers =>
         typeof(WorkItemsController).Assembly
             .GetTypes()
-            .Where(t => t.Namespace == typeof(WorkItemsController).Namespace
-                     && typeof(ControllerBase).IsAssignableFrom(t)
-                     && !t.IsAbstract);
+            .Where(t => typeof(ControllerBase).IsAssignableFrom(t)
+                     && !t.IsAbstract
+                     && t.GetCustomAttributes<RouteAttribute>()
+                         .Any(r => r.Template.StartsWith("api/work/")));
 
     [Fact]
     public void Every_work_controller_is_discovered()
@@ -34,7 +36,7 @@ public class WorkApiSurfaceTests
             "WorkAdminUsersController",
             "WorkItemsController",
             "WorkProjectsController",
-            "WorkLabelsController",
+            "LabelsController",
             "WorkDirectoryController",
             "WorkAccomplishmentsController",
             "WorkTokensController");
@@ -159,7 +161,7 @@ public class WorkApiSurfaceTests
         {
             (typeof(WorkItemsController), "api/work/tasks"),
             (typeof(WorkProjectsController), "api/work/projects"),
-            (typeof(WorkLabelsController), "api/work/labels"),
+            (typeof(LabelsController), "api/work/labels"),
             (typeof(WorkDirectoryController), "api/work/users"),
             (typeof(WorkAccomplishmentsController), "api/work/accomplishments"),
             (typeof(WorkTokensController), "api/work/tokens"),
