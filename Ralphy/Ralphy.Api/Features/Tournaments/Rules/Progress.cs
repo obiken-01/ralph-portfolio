@@ -78,6 +78,7 @@ public static class Progress
         match.WinnerSide = null;
         match.Outcome = MatchOutcome.Played;
         match.Scores = string.Empty;
+        match.LiveScore = null;
         match.LineupsPublished = false;
         match.Lines.Clear();
     }

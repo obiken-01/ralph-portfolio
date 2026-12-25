@@ -466,6 +466,10 @@ namespace Ralphy.Infrastructure.Migrations
                     b.Property<bool>("IsDoubles")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("LiveScore")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<int>("MatchId")
                         .HasColumnType("integer");
 
@@ -667,6 +671,10 @@ namespace Ralphy.Infrastructure.Migrations
                     b.Property<bool>("LineupsPublished")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("LiveScore")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<int>("Outcome")
                         .HasColumnType("integer");
 
@@ -755,6 +763,53 @@ namespace Ralphy.Infrastructure.Migrations
                     b.HasIndex("SignUpId");
 
                     b.ToTable("TournamentPlayers", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Scoresheet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Log")
+                        .HasColumnType("text");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Players")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("MatchId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("TournamentScoresheets", (string)null);
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.SignUp", b =>
@@ -1556,6 +1611,17 @@ namespace Ralphy.Infrastructure.Migrations
                     b.Navigation("Entry");
 
                     b.Navigation("SignUp");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Scoresheet", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.SignUp", b =>

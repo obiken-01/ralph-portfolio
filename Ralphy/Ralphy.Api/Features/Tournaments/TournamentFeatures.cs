@@ -4,6 +4,7 @@ using Ralphy.Api.Features.Tournaments.Entries;
 using Ralphy.Api.Features.Tournaments.Organizers;
 using Ralphy.Api.Features.Tournaments.PublicPage;
 using Ralphy.Api.Features.Tournaments.Results;
+using Ralphy.Api.Features.Tournaments.Scoring;
 using Ralphy.Api.Features.Tournaments.Setup;
 using Ralphy.Api.Features.Tournaments.SignUps;
 
@@ -61,6 +62,12 @@ internal static class TournamentFeatures
         services.AddScoped<SaveLineups>();
         services.AddScoped<SaveLineResult>();
         services.AddScoped<ClearLineResult>();
+
+        services.AddScoped<GetScorerLink>();
+        services.AddScoped<RemoveScorerLink>();
+        services.AddScoped<GetScoresheet>();
+        services.AddScoped<SaveScoresheet>();
+        services.AddScoped<FinishMatch>();
 
         services.AddScoped<GetPublicPage>();
     }

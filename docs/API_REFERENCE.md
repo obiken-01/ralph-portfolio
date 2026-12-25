@@ -256,6 +256,8 @@ portfolio's `/admin/organizers` page. Someone else's tournament answers 404.
 | GET | `/tournaments/public/{slug}` | 🌐 | Everything the shared page shows; nothing in draft |
 | GET | `/tournaments/public/{slug}/sign-up` | 🌐 | What the sign-up form needs, for the divisions with sign-up on |
 | POST | `/tournaments/public/{slug}/divisions/{id}/sign-ups` | 🌐 | Sends the form. Answers with the `code` of the private status link. 30 per visitor per 10 minutes, then 429 |
+| GET/PUT | `/tournaments/public/scoresheets/{code}` | 🌐 | A scorer's phone: reads the match, saves the rallies after each tap. 409 when another phone saved since: load it again |
+| POST | `/tournaments/public/scoresheets/{code}/finish` | 🌐 | Enters the result, by the same rules as the organizer. Never replaces one |
 | GET | `/tournaments/public/sign-ups/{code}` | 🌐 | `Pending`, `Waitlisted` (with its place), `Approved` or `Declined` |
 
 Every route below is `🔒 Organizer`. Those that change a division answer with the
@@ -280,6 +282,7 @@ whole division, because one change can move several matches.
 | POST | `/tournaments/divisions/{id}/draw/swap` · `/draw/publish` | Results need a published draw |
 | PUT | `/tournaments/divisions/{id}/lots` | Orders entries still level after every tiebreak |
 | PUT/DELETE | `/tournaments/matches/{id}/result` | `outcome`: `Played`, `Walkover` or `Retired` |
+| POST/DELETE | `/tournaments/matches/{id}/scorer[?line=n]` | The code of the scorer's link; deleting it stops the link. `line` is the match inside a battle |
 | PUT | `/tournaments/matches/{id}/lineups` | Group battles; `publish: true` shows both teams' at once |
 | PUT/DELETE | `/tournaments/matches/{id}/lines/{number}/result` | One match inside a battle |
 

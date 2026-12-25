@@ -82,8 +82,13 @@ PUT api/tournaments/matches/{id:int}/lines/{number:int}/result  nobody: 401, adm
 PUT api/tournaments/matches/{id:int}/lineups  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 DELETE api/tournaments/matches/{id:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/matches/{id:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/matches/{id:int}/scorer  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/matches/{id:int}/scorer  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 DELETE api/tournaments/players/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/players/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+GET api/tournaments/public/scoresheets/{code}  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
+PUT api/tournaments/public/scoresheets/{code}  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
+POST api/tournaments/public/scoresheets/{code}/finish  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
 GET api/tournaments/public/sign-ups/{code}  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
 POST api/tournaments/public/{slug}/divisions/{id:int}/sign-ups  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
 GET api/tournaments/public/{slug}/sign-up  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in

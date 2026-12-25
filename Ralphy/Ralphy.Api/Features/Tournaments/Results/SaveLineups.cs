@@ -110,6 +110,9 @@ public class SaveLineups(AppDbContext db)
             throw new InvalidOperationException(
                 $"Match {number} already has a result. Clear it before you change its players.");
 
+        if (!now.SequenceEqual(next))
+            line.LiveScore = null; // it was about other players
+
         line.IsDoubles = doubles;
         line.IsDecider = decider;
         (line.HomePlayer1Id, line.HomePlayer2Id, line.AwayPlayer1Id, line.AwayPlayer2Id) =

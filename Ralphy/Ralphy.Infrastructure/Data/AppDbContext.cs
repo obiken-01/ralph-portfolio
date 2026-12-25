@@ -41,6 +41,7 @@ namespace Ralphy.Infrastructure.Data
         public DbSet<Entry> TournamentEntries => Set<Entry>();
         public DbSet<Player> TournamentPlayers => Set<Player>();
         public DbSet<SignUp> TournamentSignUps => Set<SignUp>();
+        public DbSet<Scoresheet> TournamentScoresheets => Set<Scoresheet>();
         public DbSet<Match> TournamentMatches => Set<Match>();
 
         /// <summary>

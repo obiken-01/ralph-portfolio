@@ -76,9 +76,19 @@ internal static class TournamentModel
             entity.HasIndex(s => s.Code).IsUnique();
         });
 
+        modelBuilder.Entity<Scoresheet>(entity =>
+        {
+            entity.ToTable("TournamentScoresheets");
+            entity.Property(s => s.Code).HasMaxLength(40);
+            entity.Property(s => s.Players).HasMaxLength(100);
+            entity.HasIndex(s => s.Code).IsUnique();
+            entity.HasIndex(s => new { s.MatchId, s.LineNumber }).IsUnique();
+        });
+
         modelBuilder.Entity<Match>(entity =>
         {
             entity.ToTable("TournamentMatches");
+            entity.Property(m => m.LiveScore).HasMaxLength(100);
             entity.Property(m => m.Scores).HasMaxLength(100);
             entity.Property(m => m.HomeSource).HasMaxLength(10);
             entity.Property(m => m.AwaySource).HasMaxLength(10);
@@ -92,6 +102,7 @@ internal static class TournamentModel
         modelBuilder.Entity<BattleLine>(entity =>
         {
             entity.ToTable("TournamentBattleLines");
+            entity.Property(l => l.LiveScore).HasMaxLength(100);
             entity.Property(l => l.Scores).HasMaxLength(100);
             entity.HasIndex(l => new { l.MatchId, l.Number }).IsUnique();
 

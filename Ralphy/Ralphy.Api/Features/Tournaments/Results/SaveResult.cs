@@ -1,5 +1,6 @@
 using Ralphy.Api.Features.Tournaments.Rules;
 using Ralphy.Api.Features.Tournaments.Shared;
+using Ralphy.Domain.Entities.Tournaments;
 using Ralphy.Domain.Enums.Tournaments;
 using Ralphy.Infrastructure.Data;
 
@@ -12,6 +13,13 @@ public class SaveResult(AppDbContext db)
         int matchId, int organizerId, ResultRequest request, bool force, CancellationToken ct)
     {
         var (division, match) = await db.OwnedMatchAsync(matchId, organizerId, ct);
+        Apply(division, match, request, force);
+        return await db.SaveAsync(division, ct);
+    }
+
+    /// <summary>Also used when a scorer finishes a match.</summary>
+    internal static void Apply(Division division, Match match, ResultRequest request, bool force)
+    {
         ResultRules.EnsurePlayable(division, match);
 
         if (division.Type == DivisionType.GroupBattle)
@@ -27,7 +35,6 @@ public class SaveResult(AppDbContext db)
         match.Outcome = request.Outcome;
 
         ResultRules.CarryThrough(division, match, force);
-        return await db.SaveAsync(division, ct);
     }
 }
 

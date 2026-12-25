@@ -2126,6 +2126,7 @@ message: OK
     cap: number
     isSets: bool
     finalSetIsTiebreak: bool
+    isRally: bool
   }]
   errors: null
 }
@@ -2188,6 +2189,7 @@ message: Division created
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2243,6 +2245,7 @@ message: Division saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2346,6 +2349,7 @@ message: Added
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2408,6 +2412,7 @@ message: Player saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2470,6 +2475,7 @@ message: Pair made
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2545,6 +2551,7 @@ message: Partners swapped
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2620,6 +2627,7 @@ message: Pairs drawn
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2688,6 +2696,7 @@ message: Entry saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2756,6 +2765,7 @@ message: Entry removed
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2831,6 +2841,7 @@ message: Player removed
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -2956,6 +2967,7 @@ message: Division created
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3011,6 +3023,7 @@ message: Added
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3079,6 +3092,7 @@ message: Draw made
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3145,6 +3159,7 @@ message: Draw made
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: null
     }]
     signUp: {
@@ -3182,6 +3197,7 @@ message: Draw removed
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3250,6 +3266,7 @@ message: Draw made
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3316,6 +3333,7 @@ message: Draw made
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: null
     }]
     signUp: {
@@ -3353,6 +3371,7 @@ message: Places swapped
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3419,6 +3438,7 @@ message: Places swapped
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: null
     }]
     signUp: {
@@ -3456,6 +3476,7 @@ message: Draw published
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3522,6 +3543,7 @@ message: Draw published
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: null
     }]
     signUp: {
@@ -3559,6 +3581,7 @@ message: Result saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3629,6 +3652,7 @@ message: Result saved
         away: number
         winner: string
       }]
+      live: null
       battle: null
     }]
     signUp: {
@@ -3666,6 +3690,7 @@ message: Result saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3736,6 +3761,7 @@ message: Result saved
         away: number
         winner: string
       }]
+      live: null
       battle: null
     }]
     signUp: {
@@ -3773,6 +3799,7 @@ message: Result saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3843,6 +3870,7 @@ message: Result saved
         away: number
         winner: string
       }]
+      live: null
       battle: null
     }]
     signUp: {
@@ -3880,6 +3908,7 @@ message: Order saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -3950,6 +3979,7 @@ message: Order saved
         away: number
         winner: string
       }]
+      live: null
       battle: null
     }]
     signUp: {
@@ -3987,6 +4017,7 @@ message: Result cleared
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4053,6 +4084,7 @@ message: Result cleared
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: null
     }]
     signUp: {
@@ -4090,6 +4122,7 @@ message: Division created
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4145,6 +4178,7 @@ message: Added
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4213,6 +4247,7 @@ message: Member added
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4281,6 +4316,7 @@ message: Draw made
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4332,6 +4368,7 @@ message: Draw made
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: {
         homeWon: number
         awayWon: number
@@ -4375,6 +4412,7 @@ message: Draw published
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4426,6 +4464,7 @@ message: Draw published
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: {
         homeWon: number
         awayWon: number
@@ -4469,6 +4508,7 @@ message: Line-ups saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4520,6 +4560,7 @@ message: Line-ups saved
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: {
         homeWon: number
         awayWon: number
@@ -4548,6 +4589,7 @@ message: Line-ups saved
           winner: null
           outcome: string
           scores: []
+          live: null
         }]
       }
     }]
@@ -4586,6 +4628,7 @@ message: Result saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4637,6 +4680,7 @@ message: Result saved
       winner: string
       outcome: string
       scores: []
+      live: null
       battle: {
         homeWon: number
         awayWon: number
@@ -4669,6 +4713,7 @@ message: Result saved
             away: number
             winner: string
           }]
+          live: null
         }]
       }
     }]
@@ -4707,6 +4752,7 @@ message: OK
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4758,6 +4804,7 @@ message: OK
       winner: string
       outcome: string
       scores: []
+      live: null
       battle: {
         homeWon: number
         awayWon: number
@@ -4790,6 +4837,7 @@ message: OK
             away: number
             winner: string
           }]
+          live: null
         }]
       }
     }]
@@ -4834,6 +4882,7 @@ message: OK
         cap: null
         isSets: bool
         finalSetIsTiebreak: bool
+        isRally: bool
       }
       groupCount: number
       advancePerGroup: number
@@ -4900,6 +4949,7 @@ message: OK
         winner: null
         outcome: string
         scores: []
+        live: null
         battle: null
       }]
       signUp: {
@@ -4938,6 +4988,7 @@ message: Result cleared
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -4989,6 +5040,7 @@ message: Result cleared
       winner: null
       outcome: string
       scores: []
+      live: null
       battle: {
         homeWon: number
         awayWon: number
@@ -5017,6 +5069,7 @@ message: Result cleared
           winner: null
           outcome: string
           scores: []
+          live: null
         }]
       }
     }]
@@ -5083,6 +5136,7 @@ message: Division created
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5138,6 +5192,7 @@ message: Sign-up saved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5306,6 +5361,7 @@ message: OK
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5375,6 +5431,7 @@ message: Declined
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5444,6 +5501,7 @@ message: Approved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5520,6 +5578,7 @@ message: Approved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5596,6 +5655,7 @@ message: Approved
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5684,6 +5744,7 @@ message: Team made
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5773,6 +5834,7 @@ message: Member added
       cap: null
       isSets: bool
       finalSetIsTiebreak: bool
+      isRally: bool
     }
     groupCount: number
     advancePerGroup: number
@@ -5830,6 +5892,712 @@ message: Member added
       }]
     }]
   }
+  errors: null
+}
+
+POST /api/tournaments -> 200 application/json
+message: Tournament created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/{id}/divisions -> 200 application/json
+message: Division created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: []
+    waitingPlayers: []
+    groups: []
+    matches: []
+    signUp: {
+      isOn: bool
+      isOpen: bool
+      kind: string
+      closesOn: null
+      limit: null
+      taken: number
+    }
+    signUps: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/entries -> 200 application/json
+message: Added
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: []
+    signUp: {
+      isOn: bool
+      isOpen: bool
+      kind: string
+      closesOn: null
+      limit: null
+      taken: number
+    }
+    signUps: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw -> 200 application/json
+message: Draw made
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      live: null
+      battle: null
+    }]
+    signUp: {
+      isOn: bool
+      isOpen: bool
+      kind: string
+      closesOn: null
+      limit: null
+      taken: number
+    }
+    signUps: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw/publish -> 200 application/json
+message: Draw published
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      live: null
+      battle: null
+    }]
+    signUp: {
+      isOn: bool
+      isOpen: bool
+      kind: string
+      closesOn: null
+      limit: null
+      taken: number
+    }
+    signUps: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/matches/{id}/scorer -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    code: string
+  }
+  errors: null
+}
+
+GET /api/tournaments/public/scoresheets/{code} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    tournamentName: string
+    slug: string
+    divisionName: string
+    place: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    home: {
+      name: string
+      players: [{
+        id: number
+        name: string
+      }]
+    }
+    away: {
+      name: string
+      players: [{
+        id: number
+        name: string
+      }]
+    }
+    version: number
+    log: null
+    result: null
+  }
+  errors: null
+}
+
+PUT /api/tournaments/public/scoresheets/{code} -> 200 application/json
+message: Saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    version: number
+  }
+  errors: null
+}
+
+PUT /api/tournaments/public/scoresheets/{code} -> 409 application/json
+message: Someone else kept the score on another phone.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/tournaments/public/scoresheets/{code} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    tournamentName: string
+    slug: string
+    divisionName: string
+    place: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    home: {
+      name: string
+      players: [{
+        id: number
+        name: string
+      }]
+    }
+    away: {
+      name: string
+      players: [{
+        id: number
+        name: string
+      }]
+    }
+    version: number
+    log: {
+      events: [string]
+    }
+    result: null
+  }
+  errors: null
+}
+
+GET /api/tournaments/public/{slug} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: [{
+      id: number
+      name: string
+      sport: string
+      type: string
+      drawType: string
+      pairing: string
+      scoring: {
+        key: string
+        sport: string
+        label: string
+        bestOf: number
+        points: number
+        cap: null
+        isSets: bool
+        finalSetIsTiebreak: bool
+        isRally: bool
+      }
+      groupCount: number
+      advancePerGroup: number
+      battleRules: {
+        teamMin: number
+        teamMax: number
+        doubles: number
+        singles: number
+        maxMatchesPerPlayer: number
+        allowRepeatPairs: bool
+        tieBreak: string
+      }
+      hidePlaces: bool
+      drawStatus: string
+      hasResults: bool
+      entryCount: number
+      entries: [{
+        id: number
+        name: string
+        seed: null
+        lot: null
+        players: [{
+          id: number
+          name: string
+          municipality: string
+          province: string
+          club: string
+          level: null
+        }]
+      }]
+      waitingPlayers: []
+      groups: []
+      matches: [{
+        id: number
+        stage: string
+        groupNumber: null
+        round: number
+        position: number
+        roundName: string
+        home: {
+          entryId: number
+          name: string
+        }
+        away: {
+          entryId: number
+          name: string
+        }
+        isBye: bool
+        winner: null
+        outcome: string
+        scores: []
+        live: {
+          scores: [{
+            home: number
+            away: number
+            winner: string
+          }]
+          points: string
+        }
+        battle: null
+      }]
+      signUp: {
+        isOn: bool
+        isOpen: bool
+        kind: string
+        closesOn: null
+        limit: null
+        taken: number
+      }
+      signUps: []
+    }]
+  }
+  errors: null
+}
+
+POST /api/tournaments/public/scoresheets/{code}/finish -> 200 application/json
+message: Result saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    tournamentName: string
+    slug: string
+    divisionName: string
+    place: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    home: {
+      name: string
+      players: [{
+        id: number
+        name: string
+      }]
+    }
+    away: {
+      name: string
+      players: [{
+        id: number
+        name: string
+      }]
+    }
+    version: number
+    log: {
+      events: [string]
+    }
+    result: {
+      winner: string
+      outcome: string
+      scores: [{
+        home: number
+        away: number
+        winner: string
+      }]
+    }
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/matches/{id}/scorer -> 200 application/json
+message: Scoring link removed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+      isRally: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: string
+      outcome: string
+      scores: [{
+        home: number
+        away: number
+        winner: string
+      }]
+      live: null
+      battle: null
+    }]
+    signUp: {
+      isOn: bool
+      isOpen: bool
+      kind: string
+      closesOn: null
+      limit: null
+      taken: number
+    }
+    signUps: []
+  }
+  errors: null
+}
+
+GET /api/tournaments/public/scoresheets/{code} -> 404 application/json
+message: This scoring link does not work any more. Ask the organizer for a new one.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
   errors: null
 }
 
