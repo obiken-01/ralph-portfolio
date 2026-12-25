@@ -35,7 +35,6 @@ namespace Ralphy.Application.Extensions
             services.AddScoped<ITimeLogService, TimeLogService>();
             services.AddScoped<IProjectService, ProjectService>();
             services.AddScoped<IWorkItemService, WorkItemService>();
-            services.AddScoped<ILabelService, LabelService>();
             services.AddScoped<IAccomplishmentService, AccomplishmentService>();
             services.AddScoped<IPatService, PatService>();
 

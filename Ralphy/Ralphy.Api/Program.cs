@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using Ralphy.Api.Features;
 using Ralphy.Application.Common;
 using Ralphy.Application.Extensions;
 using Ralphy.Infrastructure.Data;
@@ -182,6 +183,7 @@ try
     // Register Infrastructure and Application
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddApplication();
+    builder.Services.AddFeatures();
 
     var app = builder.Build();
 

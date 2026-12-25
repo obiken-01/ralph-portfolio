@@ -4,7 +4,7 @@ A personal travel blog / vlog and portfolio by **Ralph Alcaide** ([@lakbayOksi](
 
 | | |
 |---|---|
-| **Backend** | .NET 10 Web API (clean architecture: Domain / Application / Infrastructure / Api) |
+| **Backend** | .NET 10 Web API (moving from clean architecture to vertical slices, see [Architecture](docs/ARCHITECTURE.md#feature-slices)) |
 | **Frontend** | React 19 + Vite + Tailwind CSS 4 (SPA served by nginx) |
 | **Database** | PostgreSQL 16 (EF Core, auto-migrated on startup) |
 | **Media storage** | Cloudinary (photos + videos) |
@@ -25,7 +25,7 @@ ralph-portfolio/
     ├── Ralphy.Domain/            # Entities, enums, repository interfaces
     ├── Ralphy.Application/       # Services, DTOs, validators, mappings
     ├── Ralphy.Infrastructure/    # EF Core, repositories, Cloudinary, Anthropic, JWT
-    ├── Ralphy.Api/               # Controllers, middleware, Program.cs
+    ├── Ralphy.Api/               # Features (vertical slices), controllers, middleware, Program.cs
     └── Ralphy.Web/               # React SPA (public site + admin)
 ```
 

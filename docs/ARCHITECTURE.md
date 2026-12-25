@@ -18,7 +18,41 @@ The backend also serves **external consumers** — currently the [php-currency-c
 | `Ralphy.Domain` | Entities, enums, repository + service interfaces. No dependencies. |
 | `Ralphy.Application` | Business services, DTOs, FluentValidation validators, mapping extensions, `ApiResponse<T>` envelope. |
 | `Ralphy.Infrastructure` | `AppDbContext` (EF Core + Npgsql), repositories, migrations, Cloudinary service, Anthropic (Claude) service, JWT token + password services, settings classes. |
-| `Ralphy.Api` | Controllers, `ExceptionMiddleware`, `ShoppingListApiKey` attribute, Serilog config, `Program.cs`. |
+| `Ralphy.Api` | `Features/` (vertical slices, see below), controllers not moved yet, `ExceptionMiddleware`, `ShoppingListApiKey` attribute, Serilog config, `Program.cs`. |
+
+### Feature slices
+
+The API is moving, one feature per PR, from the layers above to vertical slices:
+everything one feature needs sits in one folder under `Ralphy.Api/Features/`.
+`Features/Work/Labels` is the first and the example to copy.
+
+```
+Features/
+├── FeatureExtensions.cs       # registers every handler and validator
+└── Work/Labels/
+    ├── LabelsController.cs    # routes, access rules, response messages
+    ├── ListLabels.cs          # one handler class per action
+    ├── CreateLabel.cs
+    ├── UpdateLabel.cs
+    ├── DeleteLabel.cs
+    ├── SaveLabelRequest.cs    # request body and its validator
+    └── LabelRules.cs          # what create and update share
+```
+
+- A handler is a plain class with a `HandleAsync` method that uses `AppDbContext`
+  directly. No service interface, no repository, no mediator library.
+- Handlers do not call each other. Shared code goes in a plain class beside them.
+- Controllers carry `[ValidateDto]`; without it a validator never runs.
+- Entities, `AppDbContext` and migrations stay in `Ralphy.Domain` and
+  `Ralphy.Infrastructure`. Moving a feature needs no migration.
+- A unique value lost to a race surfaces as `DuplicateKeyException` (HTTP 409);
+  `AppDbContext.SaveChangesAsync` does the translation.
+- `Ralphy.Tests/Contract` records every route, access rule and response shape. A
+  move must leave those files unchanged. A new endpoint is added to `ApiWalkthrough`;
+  `UPDATE_SNAPSHOTS=1 dotnet test` re-records an intended change.
+
+`LabelDto` is still in `Ralphy.Application` and `ILabelRepository` still has one
+method, because tasks use both and have not moved.
 
 ### Domain entities
 

@@ -2,6 +2,7 @@
 using Ralphy.Domain.Entities;
 using Ralphy.Domain.Entities.Work;
 using Ralphy.Domain.Enums;
+using Ralphy.Domain.Exceptions;
 
 namespace Ralphy.Infrastructure.Data
 {
@@ -32,6 +33,48 @@ namespace Ralphy.Infrastructure.Data
         public DbSet<WorkItemLabel> WorkItemLabels => Set<WorkItemLabel>();
         public DbSet<Milestone> Milestones => Set<Milestone>();
         public DbSet<PersonalAccessToken> PersonalAccessTokens => Set<PersonalAccessToken>();
+
+        /// <summary>
+        /// Every async save goes through here, from a repository or a feature handler, so
+        /// a lost race on a unique value is a DuplicateKeyException for all of them.
+        /// Callers that catch it need not know the database provider.
+        /// </summary>
+        public override async Task<int> SaveChangesAsync(
+            bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            }
+            catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+            {
+                throw new DuplicateKeyException(
+                    "A record with that identity already exists.", ex);
+            }
+        }
+
+        /// <summary>
+        /// 23505 is the SQL standard code for a unique violation. Matched on the
+        /// string rather than on PostgresException so the SQLite test harness,
+        /// which reports the same class of failure differently, still works.
+        /// </summary>
+        private static bool IsUniqueViolation(DbUpdateException ex)
+        {
+            for (var inner = ex.InnerException; inner is not null; inner = inner.InnerException)
+            {
+                var sqlState = inner.GetType().GetProperty("SqlState")?.GetValue(inner) as string;
+                if (sqlState == "23505")
+                    return true;
+
+                // SqliteException carries no SqlState; the test harness relies on
+                // this arm to exercise the same path Postgres reaches above.
+                if (inner.GetType().Name == "SqliteException" &&
+                    inner.Message.Contains("UNIQUE constraint failed", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
