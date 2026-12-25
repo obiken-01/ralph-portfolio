@@ -53,6 +53,18 @@ const navItems = [
       </svg>
     ),
   },
+  {
+    to: '/admin/organizers',
+    label: 'Organizers',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor"
+           viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+              d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 01-10 0V4zm0 2H4v1a3 3 0
+                 003 3m10-4h3v1a3 3 0 01-3 3" />
+      </svg>
+    ),
+  },
 ]
 
 // ── Sidebar Content ─────────────────────────────────────────────

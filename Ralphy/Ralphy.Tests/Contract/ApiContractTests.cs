@@ -148,6 +148,7 @@ public class ApiContractTests
                 ("nobody", null),
                 ("admin", walkthrough.Admin),
                 ("work user", walkthrough.Worker),
+                ("organizer", walkthrough.Organizer),
                 ("read token", await walkthrough.CreateTokenAsync("tasks:read")),
                 ("write token", await walkthrough.CreateTokenAsync("tasks:read", "tasks:write")),
             ]);

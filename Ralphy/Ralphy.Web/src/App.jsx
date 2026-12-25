@@ -98,6 +98,7 @@ const routes = [{
     { path: '/admin/posts/:id/edit', lazy: adminPage(() => import('./pages/admin/PostEditorPage')) },
     { path: '/admin/about', lazy: adminPage(() => import('./pages/admin/AdminAboutPage')) },
     { path: '/admin/work-users', lazy: adminPage(() => import('./pages/admin/AdminWorkUsersPage')) },
+    { path: '/admin/organizers', lazy: adminPage(() => import('./pages/admin/AdminOrganizersPage')) },
     // Renamed in the Work module rollout; keeps existing bookmarks alive.
     { path: '/admin/timekeeping-users', element: <Navigate to="/admin/work-users" replace /> },
   ],

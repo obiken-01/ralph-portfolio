@@ -1,96 +1,130 @@
-GET api/Auth/me  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/Comments/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/Locations  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/Locations/all  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/Locations/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/Locations/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/Photos/dimensions/backfill  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/Photos/dimensions/status  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/Photos/post/{postId}/order  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/Photos/upload/{postId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/Photos/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PATCH api/Photos/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/Photos/{id}/camera  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/Posts  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/Posts/all  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/Posts/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/Posts/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/Posts/{id}/publish  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/Posts/{id}/unpublish  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/Tags  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/Tags/all  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/Tags/assign/{postId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/Tags/remove/{postId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/Tags/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/Videos/upload/{postId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/Videos/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/about  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/about/cover-image  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/about/cv  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/about/cv  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/about/experience  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/about/experience/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/about/experience/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/about/profile-image  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/about/skills  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/about/skills/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/about/skills/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/contact/messages  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/contact/messages/unread-count  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/contact/messages/{id}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PATCH api/contact/messages/{id}/read  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/timekeeping/admin/users  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/timekeeping/admin/users  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/timekeeping/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/timekeeping/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PATCH api/timekeeping/admin/users/{publicId}/activate  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PATCH api/timekeeping/admin/users/{publicId}/deactivate  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/timekeeping/admin/users/{publicId}/reset-password  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/timekeeping/auth/me  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-GET api/timekeeping/logs  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-POST api/timekeeping/logs  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/timekeeping/logs/export  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-DELETE api/timekeeping/logs/{id}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-PUT api/timekeeping/logs/{id}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/accomplishments  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-GET api/work/admin/users  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/work/admin/users  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-DELETE api/work/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PUT api/work/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PATCH api/work/admin/users/{publicId}/activate  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-PATCH api/work/admin/users/{publicId}/deactivate  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-POST api/work/admin/users/{publicId}/reset-password  nobody: 401, admin: in, work user: 403, read token: 401, write token: 401
-GET api/work/auth/me  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-GET api/work/labels  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-POST api/work/labels  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-DELETE api/work/labels/{id:int}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-PUT api/work/labels/{id:int}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/logs  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-POST api/work/logs  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/logs/export  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-DELETE api/work/logs/{id}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-PUT api/work/logs/{id}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/projects  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-POST api/work/projects  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-DELETE api/work/projects/{publicId:guid}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/projects/{publicId:guid}  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-PUT api/work/projects/{publicId:guid}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/projects/{publicId:guid}/members  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-POST api/work/projects/{publicId:guid}/members  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-DELETE api/work/projects/{publicId:guid}/members/{userPublicId:guid}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-PATCH api/work/projects/{publicId:guid}/members/{userPublicId:guid}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/projects/{publicId:guid}/timeline  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-GET api/work/tasks  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-POST api/work/tasks  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/tasks/board  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-GET api/work/tasks/export  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-DELETE api/work/tasks/{publicId:guid}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/tasks/{publicId:guid}  nobody: 401, admin: 403, work user: in, read token: in, write token: in
-PUT api/work/tasks/{publicId:guid}  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-PATCH api/work/tasks/{publicId:guid}/assignee  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-PATCH api/work/tasks/{publicId:guid}/move  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-PATCH api/work/tasks/{publicId:guid}/status  nobody: 401, admin: 403, work user: in, read token: 403, write token: in
-GET api/work/tokens  nobody: 401, admin: 403, work user: in, read token: 401, write token: 401
-POST api/work/tokens  nobody: 401, admin: 403, work user: in, read token: 401, write token: 401
-DELETE api/work/tokens/{id:int}  nobody: 401, admin: 403, work user: in, read token: 401, write token: 401
-GET api/work/users/directory  nobody: 401, admin: 403, work user: in, read token: in, write token: in
+GET api/Auth/me  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/Comments/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/Locations  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/Locations/all  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/Locations/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/Locations/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/Photos/dimensions/backfill  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/Photos/dimensions/status  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/Photos/post/{postId}/order  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/Photos/upload/{postId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/Photos/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PATCH api/Photos/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/Photos/{id}/camera  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/Posts  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/Posts/all  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/Posts/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/Posts/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/Posts/{id}/publish  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/Posts/{id}/unpublish  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/Tags  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/Tags/all  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/Tags/assign/{postId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/Tags/remove/{postId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/Tags/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/Videos/upload/{postId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/Videos/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/about  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/about/cover-image  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/about/cv  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/about/cv  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/about/experience  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/about/experience/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/about/experience/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/about/profile-image  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/about/skills  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/about/skills/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/about/skills/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/contact/messages  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/contact/messages/unread-count  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/contact/messages/{id}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PATCH api/contact/messages/{id}/read  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/timekeeping/admin/users  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/timekeeping/admin/users  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/timekeeping/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/timekeeping/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PATCH api/timekeeping/admin/users/{publicId}/activate  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PATCH api/timekeeping/admin/users/{publicId}/deactivate  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/timekeeping/admin/users/{publicId}/reset-password  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/timekeeping/auth/me  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+GET api/timekeeping/logs  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+POST api/timekeeping/logs  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/timekeeping/logs/export  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+DELETE api/timekeeping/logs/{id}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+PUT api/timekeeping/logs/{id}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/tournaments  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+GET api/tournaments/admin/organizers  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/tournaments/admin/organizers  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/tournaments/admin/organizers/{id:int}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/tournaments/auth/me  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/auth/password  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/divisions/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+GET api/tournaments/divisions/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/divisions/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/divisions/{id:int}/draw  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/draw  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/draw/publish  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/draw/swap  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/entries  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/divisions/{id:int}/lots  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/pairs  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/pairs/random  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/pairs/swap  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/entries/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/entries/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/entries/{id:int}/players  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/matches/{id:int}/lines/{number:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/matches/{id:int}/lines/{number:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/matches/{id:int}/lineups  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/matches/{id:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/matches/{id:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/players/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/players/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+GET api/tournaments/scoring-rules  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+DELETE api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+GET api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/{id:int}/divisions  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+GET api/work/accomplishments  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+GET api/work/admin/users  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/work/admin/users  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+DELETE api/work/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PUT api/work/admin/users/{publicId}  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PATCH api/work/admin/users/{publicId}/activate  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+PATCH api/work/admin/users/{publicId}/deactivate  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+POST api/work/admin/users/{publicId}/reset-password  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
+GET api/work/auth/me  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+GET api/work/labels  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+POST api/work/labels  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+DELETE api/work/labels/{id:int}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+PUT api/work/labels/{id:int}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/logs  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+POST api/work/logs  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/logs/export  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+DELETE api/work/logs/{id}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+PUT api/work/logs/{id}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/projects  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+POST api/work/projects  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+DELETE api/work/projects/{publicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/projects/{publicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+PUT api/work/projects/{publicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/projects/{publicId:guid}/members  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+POST api/work/projects/{publicId:guid}/members  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+DELETE api/work/projects/{publicId:guid}/members/{userPublicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+PATCH api/work/projects/{publicId:guid}/members/{userPublicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/projects/{publicId:guid}/timeline  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+GET api/work/tasks  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+POST api/work/tasks  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/tasks/board  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+GET api/work/tasks/export  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+DELETE api/work/tasks/{publicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/tasks/{publicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
+PUT api/work/tasks/{publicId:guid}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+PATCH api/work/tasks/{publicId:guid}/assignee  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+PATCH api/work/tasks/{publicId:guid}/move  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+PATCH api/work/tasks/{publicId:guid}/status  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 403, write token: in
+GET api/work/tokens  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 401, write token: 401
+POST api/work/tokens  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 401, write token: 401
+DELETE api/work/tokens/{id:int}  nobody: 401, admin: 403, work user: in, organizer: 403, read token: 401, write token: 401
+GET api/work/users/directory  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in

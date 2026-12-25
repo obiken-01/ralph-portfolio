@@ -1,0 +1,515 @@
+using FluentAssertions;
+using Ralphy.Tests.Contract;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using Xunit;
+
+namespace Ralphy.Tests.Tournaments;
+
+/// <summary>Tournaments run through the real API, the way the site uses it.</summary>
+public sealed class TournamentFlowTests : IAsyncLifetime
+{
+    private const string Password = "a-long-password";
+
+    private readonly ApiHost _api = new();
+    private HttpClient _client = null!;
+    private string _admin = "";
+    private string _organizer = "";
+    private string _slug = "";
+    private int _tournament;
+    private int _named;
+
+    public async Task InitializeAsync()
+    {
+        _client = _api.CreateClient();
+        var walkthrough = new ApiWalkthrough(_client, new StringBuilder());
+        await walkthrough.SignInAsync();
+        _admin = walkthrough.Admin;
+        _organizer = await OrganizerAsync("one@example.com");
+
+        var tournament = await Ok("POST", "", new
+        {
+            name = "Mindoro Open", startDate = "2027-02-06", endDate = "2027-02-07", venue = "Mamburao Gym",
+        });
+        (_tournament, _slug) = (tournament.GetProperty("id").GetInt32(), tournament.GetProperty("slug").GetString()!);
+    }
+
+    public Task DisposeAsync()
+    {
+        _client.Dispose();
+        _api.Dispose();
+        return Task.CompletedTask;
+    }
+
+    // ── Accounts ─────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task One_organizer_cannot_see_or_change_the_tournament_of_another()
+    {
+        var division = await DivisionAsync(new { type = "Singles" });
+        division = await AddPlayers(division, 2);
+        division = await Draw(division);
+        var other = await OrganizerAsync("two@example.com");
+
+        var entry = division.GetProperty("entries")[0].GetProperty("id");
+        var player = division.GetProperty("entries")[0].GetProperty("players")[0].GetProperty("id");
+        var match = division.GetProperty("matches")[0].GetProperty("id");
+        var someone = new { name = "X", municipality = "Y", province = "Z", level = "Novice" };
+        var played = new { outcome = "Played", scores = new[] { new { home = 11, away = 1 } } };
+
+        foreach (var (method, url, body) in new (string, string, object?)[]
+        {
+            ("GET", $"/{_tournament}", null),
+            ("DELETE", $"/{_tournament}?force=true", null),
+            ("GET", $"/divisions/{Id(division)}", null),
+            ("DELETE", $"/divisions/{Id(division)}?force=true", null),
+            ("DELETE", $"/divisions/{Id(division)}/draw", null),
+            ("PUT", $"/entries/{entry}", new { seed = 1 }),
+            ("PUT", $"/players/{player}", someone),
+            ("PUT", $"/matches/{match}/result", played),
+        })
+        {
+            var (status, _) = await Send(method, url, body, other);
+            status.Should().Be(HttpStatusCode.NotFound, $"{method} {url}");
+        }
+
+        (await Ok("GET", "", token: other)).GetArrayLength().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task A_deactivated_organizer_can_neither_sign_in_nor_stay_signed_in()
+    {
+        var (_, session) = await Send("POST", "/auth/login", new { email = "ONE@example.com ", password = Password }, null);
+        var refresh = session.GetProperty("data").GetProperty("refreshToken").GetString();
+        var id = session.GetProperty("data").GetProperty("organizer").GetProperty("id").GetInt32();
+
+        await Ok("PUT", $"/admin/organizers/{id}", new { name = "One", isActive = false }, _admin);
+
+        (await Send("POST", "/auth/refresh", new { refreshToken = refresh }, null)).Status
+            .Should().Be(HttpStatusCode.Unauthorized);
+        (await Send("POST", "/auth/login", new { email = "one@example.com", password = Password }, null)).Status
+            .Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task A_session_token_works_once()
+    {
+        var (_, session) = await Send("POST", "/auth/login", new { email = "one@example.com", password = Password }, null);
+        var refresh = session.GetProperty("data").GetProperty("refreshToken").GetString();
+
+        (await Send("POST", "/auth/refresh", new { refreshToken = refresh }, null)).Status.Should().Be(HttpStatusCode.OK);
+        (await Send("POST", "/auth/refresh", new { refreshToken = refresh }, null)).Status.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Signing_in_to_the_blog_leaves_the_organizer_with_the_same_number_signed_in()
+    {
+        var (_, session) = await Send("POST", "/auth/login", new { email = "one@example.com", password = Password }, null);
+        using var blog = await _client.PostAsJsonAsync("/api/auth/login",
+            new { email = "ralph@example.com", password = "Str0ng!pass" });
+        blog.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await Send("POST", "/auth/refresh",
+            new { refreshToken = session.GetProperty("data").GetProperty("refreshToken").GetString() }, null))
+            .Status.Should().Be(HttpStatusCode.OK);
+    }
+
+    // ── Knockout ─────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Winners_move_on_and_correcting_a_result_asks_before_it_removes_a_later_one()
+    {
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 4));
+        division = await Win(division, Match(division, 1, 0), "Home");
+        division = await Win(division, Match(division, 1, 1), "Home");
+
+        var final = Match(division, 2, 0);
+        EntryId(final, "home").Should().Be(EntryId(Match(division, 1, 0), "home"));
+        EntryId(final, "away").Should().Be(EntryId(Match(division, 1, 1), "home"));
+        division = await Win(division, final, "Home");
+
+        // The same winner with another score touches nothing else.
+        division = await Win(division, Match(division, 1, 0), "Home", loser: 9);
+        Winner(Match(division, 2, 0)).Should().Be("Home");
+
+        // Another winner would replace a finalist.
+        var url = $"/matches/{Id(Match(division, 1, 0))}/result";
+        var other = new { outcome = "Played", scores = new[] { new { home = 3, away = 11 } } };
+        var (status, refusal) = await Send("PUT", url, other);
+        status.Should().Be(HttpStatusCode.Conflict);
+        refusal.GetProperty("data").GetProperty("needsConfirmation").GetBoolean().Should().BeTrue();
+        Winner(Match(await Reload(division), 1, 0)).Should().Be("Home", "a refusal changes nothing");
+
+        division = await Ok("PUT", url + "?force=true", other);
+        Winner(Match(division, 2, 0)).Should().BeNull();
+        EntryId(Match(division, 2, 0), "home").Should().Be(EntryId(Match(division, 1, 0), "away"));
+    }
+
+    [Fact]
+    public async Task A_match_waits_for_the_draw_to_be_published_and_for_both_sides()
+    {
+        var division = await AddPlayers(await DivisionAsync(new { type = "Singles" }), 4);
+        division = await Ok("POST", $"/divisions/{Id(division)}/draw");
+        var played = new { outcome = "Played", scores = new[] { new { home = 11, away = 3 } } };
+
+        (await Send("PUT", $"/matches/{Id(Match(division, 1, 0))}/result", played)).Status
+            .Should().Be(HttpStatusCode.BadRequest);
+        division = await Ok("POST", $"/divisions/{Id(division)}/draw/publish");
+        (await Send("PUT", $"/matches/{Id(Match(division, 2, 0))}/result", played)).Status
+            .Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Entries_are_locked_by_the_draw_and_removing_a_played_draw_needs_a_yes()
+    {
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 3));
+        var entry = division.GetProperty("entries")[0];
+
+        (await Send("DELETE", $"/entries/{Id(entry)}")).Status.Should().Be(HttpStatusCode.BadRequest);
+        division = await Win(division, division.GetProperty("matches").EnumerateArray()
+            .First(m => !m.GetProperty("isBye").GetBoolean()), "Away");
+
+        (await Send("DELETE", $"/divisions/{Id(division)}/draw")).Status.Should().Be(HttpStatusCode.Conflict);
+        (await Send("POST", $"/divisions/{Id(division)}/draw")).Status.Should().Be(HttpStatusCode.Conflict);
+        division = await Ok("DELETE", $"/divisions/{Id(division)}/draw?force=true");
+        division.GetProperty("matches").GetArrayLength().Should().Be(0);
+        await Ok("DELETE", $"/entries/{Id(entry)}");
+    }
+
+    [Fact]
+    public async Task Two_entries_can_change_places_and_a_bye_moves_with_its_place()
+    {
+        var division = await AddPlayers(await DivisionAsync(new { type = "Singles" }), 3);
+        division = await Ok("POST", $"/divisions/{Id(division)}/draw");
+        var matches = division.GetProperty("matches").EnumerateArray().ToList();
+        var bye = matches.Single(m => m.GetProperty("isBye").GetBoolean());
+        var played = matches.Single(m => m.GetProperty("round").GetInt32() == 1 && !m.GetProperty("isBye").GetBoolean());
+        var resting = EntryId(bye, "home") ?? EntryId(bye, "away");
+        var playing = EntryId(played, "home");
+
+        division = await Ok("POST", $"/divisions/{Id(division)}/draw/swap",
+            new { entry1Id = resting, entry2Id = playing });
+
+        var final = Match(division, 2, 0);
+        new[] { EntryId(final, "home"), EntryId(final, "away") }.Should().Contain(playing).And.NotContain(resting);
+    }
+
+    // ── Groups ───────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Groups_fill_the_knockout_once_their_order_is_settled()
+    {
+        var division = await DivisionAsync(new
+        {
+            type = "Singles", drawType = "GroupsThenKnockout", groupCount = 2, advancePerGroup = 2,
+        });
+        division = await Draw(await AddPlayers(division, 6));
+
+        // Group A: everyone beats one other by the same score, so only lots can order them.
+        var groupA = Group(division, 0);
+        var ids = groupA.SelectMany(m => new[] { EntryId(m, "home"), EntryId(m, "away") }).Distinct().ToList();
+        foreach (var match in groupA)
+        {
+            var (home, away) = (ids.IndexOf(EntryId(match, "home")), ids.IndexOf(EntryId(match, "away")));
+            division = await Win(division, match, (home + 1) % 3 == away ? "Home" : "Away");
+        }
+
+        var table = division.GetProperty("groups")[0];
+        table.GetProperty("needsLots").GetBoolean().Should().BeTrue();
+        division.GetProperty("matches").EnumerateArray().Where(m => m.GetProperty("stage").GetString() == "Knockout")
+            .SelectMany(m => new[] { EntryId(m, "home"), EntryId(m, "away") }).Should().OnlyContain(id => id == null);
+
+        division = await Ok("PUT", $"/divisions/{Id(division)}/lots", new { entryIds = new[] { ids[2], ids[0], ids[1] } });
+        division.GetProperty("groups")[0].GetProperty("rows").EnumerateArray()
+            .Select(r => (int?)r.GetProperty("entryId").GetInt32()).Should().Equal(ids[2], ids[0], ids[1]);
+
+        foreach (var match in Group(division, 1))
+            division = await Win(division, match, EntryId(match, "home") < EntryId(match, "away") ? "Home" : "Away");
+
+        var semifinals = new[] { Match(division, 1, 0), Match(division, 1, 1) };
+        var through = semifinals.SelectMany(m => new[] { EntryId(m, "home"), EntryId(m, "away") }).ToList();
+        through.Should().HaveCount(4).And.NotContainNulls().And.Contain([ids[2], ids[0]]).And.NotContain(ids[1]);
+        semifinals.Should().OnlyContain(m => !(ids.Contains(EntryId(m, "home")) && ids.Contains(EntryId(m, "away"))));
+    }
+
+    // ── Doubles ──────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Random_pairs_use_everyone_once_and_partners_can_be_swapped()
+    {
+        var division = await DivisionAsync(new { pairing = "Random" });
+        division = await AddPlayers(division, 5);
+        var id = Id(division);
+
+        (await Send("POST", $"/divisions/{id}/pairs/random")).Status.Should().Be(HttpStatusCode.BadRequest);
+        (await Send("POST", $"/divisions/{id}/draw")).Status.Should().Be(HttpStatusCode.BadRequest);
+
+        division = await AddPlayers(division, 1);
+        for (var i = 0; i < 2; i++) // drawing again replaces the pairs
+        {
+            division = await Ok("POST", $"/divisions/{id}/pairs/random");
+            division.GetProperty("entries").GetArrayLength().Should().Be(3);
+            division.GetProperty("waitingPlayers").GetArrayLength().Should().Be(0);
+            Players(division).Should().HaveCount(6).And.OnlyHaveUniqueItems();
+        }
+
+        var (first, second) = (division.GetProperty("entries")[0], division.GetProperty("entries")[1]);
+        var (a, b) = (Id(first.GetProperty("players")[0]), Id(second.GetProperty("players")[1]));
+        division = await Ok("POST", $"/divisions/{id}/pairs/swap", new { player1Id = a, player2Id = b });
+        division.GetProperty("entries").EnumerateArray().Single(e => Id(e) == Id(second))
+            .GetProperty("players").EnumerateArray().Select(Id).Should().Contain(a);
+        Players(division).Should().HaveCount(6).And.OnlyHaveUniqueItems();
+
+        // Splitting a pair keeps its players, and they can be paired by hand.
+        division = await Ok("DELETE", $"/entries/{Id(first)}");
+        var waiting = division.GetProperty("waitingPlayers").EnumerateArray().Select(Id).ToList();
+        waiting.Should().HaveCount(2);
+        division = await Ok("POST", $"/divisions/{id}/pairs", new { player1Id = waiting[0], player2Id = waiting[1] });
+        division.GetProperty("entries").GetArrayLength().Should().Be(3);
+    }
+
+    // ── Group battles ────────────────────────────────────────────────
+
+    [Fact]
+    public async Task A_battle_goes_to_the_team_with_most_matches_and_line_ups_follow_the_rules()
+    {
+        var (division, match) = await BattleAsync(new { });
+        var (home, away) = (Team(division, match, "home"), Team(division, match, "away"));
+        var url = $"/matches/{Id(match)}/lineups";
+
+        object Lineups(int[][] h, int[][] a, bool publish = true) => new
+        {
+            lines = h.Zip(a, (x, y) => new
+            {
+                homePlayerIds = x.Select(i => home[i]), awayPlayerIds = y.Select(i => away[i]),
+            }),
+            publish,
+        };
+        int[][] good = [[0, 1], [2, 3], [0, 4]];
+
+        async Task Refused(int[][] h, string because)
+        {
+            var (status, body) = await Send("PUT", url, Lineups(h, good));
+            status.Should().Be(HttpStatusCode.BadRequest);
+            body.GetProperty("message").GetString().Should().Contain(because);
+        }
+        await Refused([[0, 1], [0, 2], [0, 3]], "is in 3 matches");
+        await Refused([[0, 1], [2, 3], [1, 0]], "paired twice");
+        await Refused([[0, 0], [2, 3], [1, 4]], "two different players");
+        await Refused([[0, 1], [2, 3]], "has 3 matches");
+
+        // Saved but not published: the public page keeps quiet.
+        await Ok("PUT", url, Lineups(good, good, publish: false));
+        var hidden = (await Public()).GetProperty("matches")[0].GetProperty("battle");
+        hidden.GetProperty("lineupsPublished").GetBoolean().Should().BeFalse();
+        hidden.GetProperty("lines").GetArrayLength().Should().Be(0);
+
+        await Ok("PUT", url, Lineups(good, good));
+        (await Public()).GetProperty("matches")[0].GetProperty("battle").GetProperty("lines").GetArrayLength().Should().Be(3);
+
+        await Line(match, 1, 11, 5);
+        division = await Line(match, 2, 5, 11);
+        Winner(Match(division, 1, 0)).Should().BeNull();
+        division = await Line(match, 3, 11, 9);
+
+        var battle = Match(division, 1, 0);
+        Winner(battle).Should().Be("Home");
+        battle.GetProperty("battle").GetProperty("homeWon").GetInt32().Should().Be(2);
+
+        // Players of a match with a result stay as they were.
+        (await Send("PUT", url, Lineups([[1, 2], [3, 4], [0, 4]], good))).Status.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task A_level_battle_goes_to_total_points_then_to_a_deciding_match()
+    {
+        var (division, match) = await BattleAsync(new { battleDoubles = 1, battleSingles = 1 });
+        var (home, away) = (Team(division, match, "home"), Team(division, match, "away"));
+        var url = $"/matches/{Id(match)}/lineups";
+        List<object> lines =
+        [
+            new { homePlayerIds = new[] { home[0], home[1] }, awayPlayerIds = new[] { away[0], away[1] } },
+            new { homePlayerIds = new[] { home[2] }, awayPlayerIds = new[] { away[2] } },
+        ];
+        await Ok("PUT", url, new { lines, publish = true });
+
+        await Line(match, 1, 11, 9);
+        division = await Line(match, 2, 5, 11);
+        Winner(Match(division, 1, 0)).Should().Be("Away", "20 points to 16");
+
+        division = await Line(match, 2, 9, 11);
+        Winner(Match(division, 1, 0)).Should().BeNull();
+        Match(division, 1, 0).GetProperty("battle").GetProperty("needsDecider").GetBoolean().Should().BeTrue();
+
+        // The deciding match may bring back a pair that already played.
+        lines.Add(lines[0]);
+        await Ok("PUT", url, new { lines, publish = true });
+        division = await Line(match, 3, 11, 6);
+        Winner(Match(division, 1, 0)).Should().Be("Home");
+
+        // Once a correction breaks the tie, there is no deciding match any more.
+        division = await Line(match, 2, 11, 9);
+        Match(division, 1, 0).GetProperty("battle").GetProperty("lines").GetArrayLength().Should().Be(2);
+        Winner(Match(division, 1, 0)).Should().Be("Home");
+    }
+
+    // ── Public page ──────────────────────────────────────────────────
+
+    [Fact]
+    public async Task The_public_page_hides_drafts_levels_and_places_the_organizer_hid()
+    {
+        var division = await AddPlayers(await DivisionAsync(new { type = "Singles", hidePlaces = true }), 2);
+        await Ok("POST", $"/divisions/{Id(division)}/draw");
+
+        (await Public()).GetProperty("matches").GetArrayLength().Should().Be(0);
+        await Ok("POST", $"/divisions/{Id(division)}/draw/publish");
+
+        var shown = await Public();
+        shown.GetProperty("matches").GetArrayLength().Should().Be(1);
+        var player = shown.GetProperty("entries")[0].GetProperty("players")[0];
+        player.GetProperty("name").GetString().Should().NotBeEmpty();
+        foreach (var field in new[] { "level", "club", "municipality", "province" })
+            player.GetProperty(field).ValueKind.Should().Be(JsonValueKind.Null, field);
+
+        (await Send("GET", "/public/no-such-event", null, null)).Status.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Deleting_a_tournament_with_results_takes_everything_with_it()
+    {
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 4));
+        await Win(division, Match(division, 1, 0), "Home");
+
+        (await Send("DELETE", $"/{_tournament}")).Status.Should().Be(HttpStatusCode.Conflict);
+        (await Send("DELETE", $"/{_tournament}?force=true")).Status.Should().Be(HttpStatusCode.OK);
+        (await Send("GET", $"/public/{_slug}", null, null)).Status.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────
+
+    private async Task<string> OrganizerAsync(string email)
+    {
+        await Ok("POST", "/admin/organizers", new { name = email, email, password = Password }, _admin);
+        var (_, session) = await Send("POST", "/auth/login", new { email, password = Password }, null);
+        return session.GetProperty("data").GetProperty("accessToken").GetString()!;
+    }
+
+    private Task<JsonElement> DivisionAsync(object settings)
+    {
+        var body = new Dictionary<string, object>
+        {
+            ["name"] = "Pickleball", ["sport"] = "Pickleball", ["scoring"] = "pickleball-1x11",
+        };
+        foreach (var property in settings.GetType().GetProperties())
+            body[property.Name] = property.GetValue(settings)!;
+        return Ok("POST", $"/{_tournament}/divisions", body);
+    }
+
+    private object Someone() => new
+    {
+        name = $"Player N{++_named}", municipality = "Mamburao", province = "Occidental Mindoro",
+        club = "Picklers", level = "Beginner",
+    };
+
+    private Task<JsonElement> AddPlayers(JsonElement division, int count) =>
+        Ok("POST", $"/divisions/{Id(division)}/entries", new
+        {
+            entries = Enumerable.Range(0, count).Select(_ => new { players = new[] { Someone() } }).ToList(),
+        });
+
+    private async Task<(JsonElement Division, JsonElement Match)> BattleAsync(object settings)
+    {
+        var division = await Ok("POST", $"/{_tournament}/divisions", new
+        {
+            name = "Battle", sport = "Pickleball", scoring = "pickleball-1x11", type = "GroupBattle",
+            battleDoubles = settings.GetType().GetProperty("battleDoubles")?.GetValue(settings) ?? 3,
+            battleSingles = settings.GetType().GetProperty("battleSingles")?.GetValue(settings) ?? 0,
+        });
+        division = await Ok("POST", $"/divisions/{Id(division)}/entries", new
+        {
+            entries = new[] { "Net Setters", "Baseline Barkada" }.Select(teamName => new
+            {
+                teamName, players = Enumerable.Range(0, 5).Select(_ => Someone()).ToList(),
+            }).ToList(),
+        });
+        division = await Draw(division);
+        return (division, Match(division, 1, 0));
+    }
+
+    private async Task<JsonElement> Draw(JsonElement division)
+    {
+        await Ok("POST", $"/divisions/{Id(division)}/draw");
+        return await Ok("POST", $"/divisions/{Id(division)}/draw/publish");
+    }
+
+    private Task<JsonElement> Reload(JsonElement division) => Ok("GET", $"/divisions/{Id(division)}");
+
+    private Task<JsonElement> Win(JsonElement division, JsonElement match, string side, int loser = 5) =>
+        Ok("PUT", $"/matches/{Id(match)}/result", new
+        {
+            outcome = "Played",
+            scores = new[] { side == "Home" ? new { home = 11, away = loser } : new { home = loser, away = 11 } },
+        });
+
+    private Task<JsonElement> Line(JsonElement match, int number, int home, int away) =>
+        Ok("PUT", $"/matches/{Id(match)}/lines/{number}/result",
+            new { outcome = "Played", scores = new[] { new { home, away } } });
+
+    private async Task<JsonElement> Public()
+    {
+        var (status, body) = await Send("GET", $"/public/{_slug}", null, null);
+        status.Should().Be(HttpStatusCode.OK);
+        return body.GetProperty("data").GetProperty("divisions")[0];
+    }
+
+    private static int Id(JsonElement element) => element.GetProperty("id").GetInt32();
+
+    private static JsonElement Match(JsonElement division, int round, int position) =>
+        division.GetProperty("matches").EnumerateArray().Single(m =>
+            m.GetProperty("stage").GetString() == "Knockout"
+            && m.GetProperty("round").GetInt32() == round && m.GetProperty("position").GetInt32() == position);
+
+    private static List<JsonElement> Group(JsonElement division, int number) =>
+        division.GetProperty("matches").EnumerateArray().Where(m =>
+            m.GetProperty("stage").GetString() == "Group"
+            && m.GetProperty("groupNumber").GetInt32() == number).ToList();
+
+    private static int? EntryId(JsonElement match, string side) =>
+        match.GetProperty(side).GetProperty("entryId") is { ValueKind: JsonValueKind.Number } id ? id.GetInt32() : null;
+
+    private static string? Winner(JsonElement match) => match.GetProperty("winner").GetString();
+
+    private static List<int> Players(JsonElement division) => division.GetProperty("entries").EnumerateArray()
+        .SelectMany(e => e.GetProperty("players").EnumerateArray()).Select(Id).ToList();
+
+    private static List<int> Team(JsonElement division, JsonElement match, string side) =>
+        division.GetProperty("entries").EnumerateArray().Single(e => Id(e) == EntryId(match, side))
+            .GetProperty("players").EnumerateArray().Select(Id).ToList();
+
+    private Task<(HttpStatusCode Status, JsonElement Body)> Send(string method, string url, object? body = null) =>
+        Send(method, url, body, _organizer);
+
+    private async Task<(HttpStatusCode Status, JsonElement Body)> Send(
+        string method, string url, object? body, string? token)
+    {
+        using var request = new HttpRequestMessage(new HttpMethod(method), "/api/tournaments" + url)
+        {
+            Content = body is null ? null : JsonContent.Create(body),
+        };
+        if (token is not null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        using var response = await _client.SendAsync(request);
+        return (response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>());
+    }
+
+    private async Task<JsonElement> Ok(string method, string url, object? body = null, string? token = null)
+    {
+        var (status, answer) = await Send(method, url, body, token ?? _organizer);
+        status.Should().Be(HttpStatusCode.OK, $"{method} {url}: {answer}");
+        return answer.GetProperty("data");
+    }
+}

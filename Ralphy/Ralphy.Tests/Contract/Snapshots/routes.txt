@@ -75,6 +75,44 @@ POST api/timekeeping/logs  access: WorkRead + WorkWrite  rate limit: work-api
 GET api/timekeeping/logs/export  access: WorkRead  rate limit: work-api
 DELETE api/timekeeping/logs/{id}  access: WorkRead + WorkWrite  rate limit: work-api
 PUT api/timekeeping/logs/{id}  access: WorkRead + WorkWrite  rate limit: work-api
+GET api/tournaments  access: Organizer
+POST api/tournaments  access: Organizer
+GET api/tournaments/admin/organizers  access: RalphyAdmin
+POST api/tournaments/admin/organizers  access: RalphyAdmin
+PUT api/tournaments/admin/organizers/{id:int}  access: RalphyAdmin
+POST api/tournaments/auth/login  access: public
+GET api/tournaments/auth/me  access: Organizer
+PUT api/tournaments/auth/password  access: Organizer
+POST api/tournaments/auth/refresh  access: public
+POST api/tournaments/auth/revoke  access: public
+DELETE api/tournaments/divisions/{id:int}  access: Organizer
+GET api/tournaments/divisions/{id:int}  access: Organizer
+PUT api/tournaments/divisions/{id:int}  access: Organizer
+DELETE api/tournaments/divisions/{id:int}/draw  access: Organizer
+POST api/tournaments/divisions/{id:int}/draw  access: Organizer
+POST api/tournaments/divisions/{id:int}/draw/publish  access: Organizer
+POST api/tournaments/divisions/{id:int}/draw/swap  access: Organizer
+POST api/tournaments/divisions/{id:int}/entries  access: Organizer
+PUT api/tournaments/divisions/{id:int}/lots  access: Organizer
+POST api/tournaments/divisions/{id:int}/pairs  access: Organizer
+POST api/tournaments/divisions/{id:int}/pairs/random  access: Organizer
+POST api/tournaments/divisions/{id:int}/pairs/swap  access: Organizer
+DELETE api/tournaments/entries/{id:int}  access: Organizer
+PUT api/tournaments/entries/{id:int}  access: Organizer
+POST api/tournaments/entries/{id:int}/players  access: Organizer
+DELETE api/tournaments/matches/{id:int}/lines/{number:int}/result  access: Organizer
+PUT api/tournaments/matches/{id:int}/lines/{number:int}/result  access: Organizer
+PUT api/tournaments/matches/{id:int}/lineups  access: Organizer
+DELETE api/tournaments/matches/{id:int}/result  access: Organizer
+PUT api/tournaments/matches/{id:int}/result  access: Organizer
+DELETE api/tournaments/players/{id:int}  access: Organizer
+PUT api/tournaments/players/{id:int}  access: Organizer
+GET api/tournaments/public/{slug}  access: public
+GET api/tournaments/scoring-rules  access: Organizer
+DELETE api/tournaments/{id:int}  access: Organizer
+GET api/tournaments/{id:int}  access: Organizer
+PUT api/tournaments/{id:int}  access: Organizer
+POST api/tournaments/{id:int}/divisions  access: Organizer
 GET api/work/accomplishments  access: WorkRead  rate limit: work-api
 GET api/work/admin/users  access: RalphyAdmin
 POST api/work/admin/users  access: RalphyAdmin

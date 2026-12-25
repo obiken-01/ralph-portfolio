@@ -92,7 +92,7 @@ namespace Ralphy.Infrastructure.Extensions
                 };
             });
 
-            // Two identity spaces share this JWT scheme, so a bare [Authorize] is
+            // Three identity spaces share this JWT scheme, so a bare [Authorize] is
             // never enough — it proves the token is signed, not which table its
             // `sub` indexes. Every protected endpoint picks one of these.
             services.AddAuthorization(options =>
@@ -132,6 +132,10 @@ namespace Ralphy.Infrastructure.Extensions
                 options.AddPolicy("RalphyAdmin", policy => policy
                     .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
                     .RequireClaim(AppClaimTypes.UserType, nameof(UserType.Ralphy)));
+
+                options.AddPolicy("Organizer", policy => policy
+                    .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
+                    .RequireClaim(AppClaimTypes.UserType, nameof(UserType.Organizer)));
             });
 
             // Add after Password Service registration
