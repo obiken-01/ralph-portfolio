@@ -2,6 +2,7 @@
 using Ralphy.Application.DTOs.Auth;
 using Ralphy.Application.Services.Interfaces;
 using Ralphy.Domain.Entities;
+using Ralphy.Domain.Enums;
 using Ralphy.Domain.Interfaces;
 
 namespace Ralphy.Application.Services
@@ -120,7 +121,9 @@ namespace Ralphy.Application.Services
                 .GetByTokenAsync(request.RefreshToken);
 
             // Validate refresh token
-            if (refreshToken == null)
+            // Work users share this table and their ids overlap with admin ids, so a
+            // Work token must never be exchanged for an admin one here.
+            if (refreshToken == null || refreshToken.UserType != UserType.Ralphy)
                 throw new UnauthorizedAccessException("Invalid refresh token");
 
             if (refreshToken.IsExpired)
@@ -130,7 +133,7 @@ namespace Ralphy.Application.Services
                 throw new UnauthorizedAccessException("Refresh token has been revoked");
 
             // Get user
-            var user = refreshToken.User;
+            var user = await _unitOfWork.Users.GetByIdAsync(refreshToken.UserId);
             if (user == null)
                 throw new UnauthorizedAccessException("User not found");
 

@@ -6,6 +6,8 @@ using Microsoft.Extensions.Configuration;
 using Ralphy.Api.Controllers;
 using Ralphy.Application.DTOs.Auth;
 using Ralphy.Application.Services;
+using Ralphy.Domain.Entities;
+using Ralphy.Domain.Enums;
 using Ralphy.Infrastructure.Services;
 using System.Reflection;
 using Xunit;
@@ -68,6 +70,31 @@ public class AdminSurfaceTests
 
         result.AccessToken.Should().NotBeNullOrEmpty();
         (await db.Context.Users.CountAsync()).Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(UserType.Ralphy, true)]
+    [InlineData(UserType.Work, false)]
+    public async Task Only_an_admin_refresh_token_renews_an_admin_session(
+        UserType owner, bool accepted)
+    {
+        using var db = new TestDb();
+        db.Context.RefreshTokens.Add(new RefreshToken
+        {
+            Token = "stored",
+            UserId = TestDb.OwnerId,
+            UserType = owner,
+            ExpiresAt = DateTime.UtcNow.AddDays(1),
+        });
+        await db.Context.SaveChangesAsync();
+        db.SimulateNewRequest();
+
+        var refresh = () => Auth(db).RefreshTokenAsync(new() { RefreshToken = "stored" });
+
+        if (accepted)
+            (await refresh()).User.Email.Should().Be("ralph@example.com");
+        else
+            await refresh.Should().ThrowAsync<UnauthorizedAccessException>();
     }
 
     [Fact]
