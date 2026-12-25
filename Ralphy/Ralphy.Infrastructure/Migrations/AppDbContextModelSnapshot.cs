@@ -17,7 +17,7 @@ namespace Ralphy.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -435,6 +435,399 @@ namespace Ralphy.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.BattleLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AwayPlayer1Id")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("AwayPlayer2Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("HomePlayer1Id")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("HomePlayer2Id")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDecider")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDoubles")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Outcome")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Scores")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("WinnerSide")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AwayPlayer1Id");
+
+                    b.HasIndex("AwayPlayer2Id");
+
+                    b.HasIndex("HomePlayer1Id");
+
+                    b.HasIndex("HomePlayer2Id");
+
+                    b.HasIndex("MatchId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("TournamentBattleLines", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Division", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdvancePerGroup")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("AllowRepeatPairs")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("BattleDoubles")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("BattleSingles")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("BattleTieBreak")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DrawStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DrawType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GroupCount")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("HidePlaces")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MaxMatchesPerPlayer")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("Pairing")
+                        .HasColumnType("integer");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Scoring")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Sport")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeamMax")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TeamMin")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TournamentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TournamentId");
+
+                    b.ToTable("TournamentDivisions", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Entry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DivisionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Lot")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Seed")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TeamName")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DivisionId");
+
+                    b.ToTable("TournamentEntries", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Match", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AwayEntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AwaySource")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DivisionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("GroupNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("HomeEntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("HomeSource")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<bool>("IsBye")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("LineupsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Outcome")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Round")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Scores")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Stage")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("WinnerSide")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AwayEntryId");
+
+                    b.HasIndex("DivisionId");
+
+                    b.HasIndex("HomeEntryId");
+
+                    b.ToTable("TournamentMatches", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Player", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Club")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DivisionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("EntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Municipality")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Province")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DivisionId");
+
+                    b.HasIndex("EntryId");
+
+                    b.ToTable("TournamentPlayers", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Tournament", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int>("OrganizerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Venue")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizerId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Tournaments", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.TournamentOrganizer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("TournamentOrganizers", (string)null);
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.User", b =>
@@ -997,15 +1390,119 @@ namespace Ralphy.Infrastructure.Migrations
                     b.Navigation("Tag");
                 });
 
-            modelBuilder.Entity("Ralphy.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.BattleLine", b =>
                 {
-                    b.HasOne("Ralphy.Domain.Entities.User", "User")
-                        .WithMany("RefreshTokens")
-                        .HasForeignKey("UserId")
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Player", "AwayPlayer1")
+                        .WithMany()
+                        .HasForeignKey("AwayPlayer1Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Player", "AwayPlayer2")
+                        .WithMany()
+                        .HasForeignKey("AwayPlayer2Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Player", "HomePlayer1")
+                        .WithMany()
+                        .HasForeignKey("HomePlayer1Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Player", "HomePlayer2")
+                        .WithMany()
+                        .HasForeignKey("HomePlayer2Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Match", "Match")
+                        .WithMany("Lines")
+                        .HasForeignKey("MatchId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("AwayPlayer1");
+
+                    b.Navigation("AwayPlayer2");
+
+                    b.Navigation("HomePlayer1");
+
+                    b.Navigation("HomePlayer2");
+
+                    b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Division", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Tournament", "Tournament")
+                        .WithMany("Divisions")
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tournament");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Entry", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Division", "Division")
+                        .WithMany("Entries")
+                        .HasForeignKey("DivisionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Division");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Match", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Entry", "AwayEntry")
+                        .WithMany()
+                        .HasForeignKey("AwayEntryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Division", "Division")
+                        .WithMany("Matches")
+                        .HasForeignKey("DivisionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Entry", "HomeEntry")
+                        .WithMany()
+                        .HasForeignKey("HomeEntryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("AwayEntry");
+
+                    b.Navigation("Division");
+
+                    b.Navigation("HomeEntry");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Player", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Division", "Division")
+                        .WithMany("Players")
+                        .HasForeignKey("DivisionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Entry", "Entry")
+                        .WithMany("Players")
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Division");
+
+                    b.Navigation("Entry");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Tournament", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.TournamentOrganizer", "Organizer")
+                        .WithMany()
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Organizer");
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Work.Milestone", b =>
@@ -1141,11 +1638,33 @@ namespace Ralphy.Infrastructure.Migrations
                     b.Navigation("PostTags");
                 });
 
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Division", b =>
+                {
+                    b.Navigation("Entries");
+
+                    b.Navigation("Matches");
+
+                    b.Navigation("Players");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Entry", b =>
+                {
+                    b.Navigation("Players");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Match", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Tournament", b =>
+                {
+                    b.Navigation("Divisions");
+                });
+
             modelBuilder.Entity("Ralphy.Domain.Entities.User", b =>
                 {
                     b.Navigation("Posts");
-
-                    b.Navigation("RefreshTokens");
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Work.Label", b =>

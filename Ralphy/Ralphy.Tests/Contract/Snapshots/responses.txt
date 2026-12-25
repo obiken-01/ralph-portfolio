@@ -77,6 +77,41 @@ message: Login successful
   errors: null
 }
 
+POST /api/tournaments/admin/organizers -> 200 application/json
+message: Organizer added
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    email: string
+    isActive: bool
+  }
+  errors: null
+}
+
+POST /api/tournaments/auth/login -> 200 application/json
+message: Signed in
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    accessToken: string
+    refreshToken: string
+    expiresAt: string
+    organizer: {
+      id: number
+      name: string
+      email: string
+      isActive: bool
+    }
+  }
+  errors: null
+}
+
 GET /api/auth/me -> 200 application/json
 message: OK
 {
@@ -1983,6 +2018,2735 @@ message: User deactivated successfully
 
 PATCH /api/work/admin/users/{guid}/activate -> 200 application/json
 message: User activated successfully
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/tournaments/auth/me -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    email: string
+    isActive: bool
+  }
+  errors: null
+}
+
+POST /api/tournaments/auth/refresh -> 200 application/json
+message: Session renewed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    accessToken: string
+    refreshToken: string
+    expiresAt: string
+    organizer: {
+      id: number
+      name: string
+      email: string
+      isActive: bool
+    }
+  }
+  errors: null
+}
+
+POST /api/tournaments/auth/revoke -> 200 application/json
+message: Signed out
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+PUT /api/tournaments/auth/password -> 200 application/json
+message: Password changed. Sign in again.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+GET /api/tournaments/admin/organizers -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    name: string
+    email: string
+    isActive: bool
+  }]
+  errors: null
+}
+
+PUT /api/tournaments/admin/organizers/{id} -> 200 application/json
+message: Organizer updated
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    email: string
+    isActive: bool
+  }
+  errors: null
+}
+
+GET /api/tournaments/scoring-rules -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    key: string
+    sport: string
+    label: string
+    bestOf: number
+    points: number
+    cap: number
+    isSets: bool
+    finalSetIsTiebreak: bool
+  }]
+  errors: null
+}
+
+POST /api/tournaments -> 200 application/json
+message: Tournament created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: []
+  }
+  errors: null
+}
+
+PUT /api/tournaments/{id} -> 200 application/json
+message: Tournament saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/{id}/divisions -> 200 application/json
+message: Division created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: []
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+PUT /api/tournaments/divisions/{id} -> 200 application/json
+message: Division saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: []
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+GET /api/tournaments -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: [{
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: [{
+      id: number
+      name: string
+      sport: string
+      type: string
+      drawStatus: string
+    }]
+  }]
+  errors: null
+}
+
+GET /api/tournaments/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: [{
+      id: number
+      name: string
+      sport: string
+      type: string
+      drawStatus: string
+    }]
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/entries -> 200 application/json
+message: Added
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: []
+    waitingPlayers: [{
+      id: number
+      name: string
+      municipality: string
+      province: string
+      club: string
+      level: string
+    }]
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+PUT /api/tournaments/players/{id} -> 200 application/json
+message: Player saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: []
+    waitingPlayers: [{
+      id: number
+      name: string
+      municipality: string
+      province: string
+      club: string
+      level: string
+    }]
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/pairs -> 200 application/json
+message: Pair made
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: [{
+      id: number
+      name: string
+      municipality: string
+      province: string
+      club: string
+      level: string
+    }]
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/pairs/swap -> 200 application/json
+message: Partners swapped
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: [{
+      id: number
+      name: string
+      municipality: string
+      province: string
+      club: string
+      level: string
+    }]
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/pairs/random -> 200 application/json
+message: Pairs drawn
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+PUT /api/tournaments/entries/{id} -> 200 application/json
+message: Entry saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: number
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/entries/{id} -> 200 application/json
+message: Entry removed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: [{
+      id: number
+      name: string
+      municipality: string
+      province: string
+      club: string
+      level: string
+    }]
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/players/{id} -> 200 application/json
+message: Player removed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: [{
+      id: number
+      name: string
+      municipality: string
+      province: string
+      club: string
+      level: string
+    }]
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/divisions/{id} -> 409 application/json
+message: This deletes the division with all its players, its draw and its results.
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    needsConfirmation: bool
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/divisions/{id} -> 200 application/json
+message: Division deleted
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+DELETE /api/tournaments/{id} -> 200 application/json
+message: Tournament deleted
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: null
+  errors: null
+}
+
+POST /api/tournaments -> 200 application/json
+message: Tournament created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/{id}/divisions -> 200 application/json
+message: Division created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: []
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/entries -> 200 application/json
+message: Added
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw -> 200 application/json
+message: Draw made
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/divisions/{id}/draw -> 200 application/json
+message: Draw removed
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw -> 200 application/json
+message: Draw made
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw/swap -> 200 application/json
+message: Places swapped
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw/publish -> 200 application/json
+message: Draw published
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+PUT /api/tournaments/matches/{id}/result -> 200 application/json
+message: Result saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: string
+      outcome: string
+      scores: [{
+        home: number
+        away: number
+        winner: string
+      }]
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+PUT /api/tournaments/matches/{id}/result -> 200 application/json
+message: Result saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: string
+      outcome: string
+      scores: [{
+        home: number
+        away: number
+        winner: string
+      }]
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+PUT /api/tournaments/matches/{id}/result -> 200 application/json
+message: Result saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: string
+      outcome: string
+      scores: [{
+        home: number
+        away: number
+        winner: string
+      }]
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+PUT /api/tournaments/divisions/{id}/lots -> 200 application/json
+message: Order saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: number
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: string
+      outcome: string
+      scores: [{
+        home: number
+        away: number
+        winner: string
+      }]
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/matches/{id}/result -> 200 application/json
+message: Result cleared
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: [{
+      number: number
+      name: string
+      isComplete: bool
+      needsLots: bool
+      rows: [{
+        entryId: number
+        name: string
+        won: number
+        lost: number
+        gameDifference: number
+        pointDifference: number
+        needsLot: bool
+        goesThrough: bool
+      }]
+    }]
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: number
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: null
+    }]
+  }
+  errors: null
+}
+
+POST /api/tournaments/{id}/divisions -> 200 application/json
+message: Division created
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: []
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/entries -> 200 application/json
+message: Added
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/entries/{id}/players -> 200 application/json
+message: Member added
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw -> 200 application/json
+message: Draw made
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: {
+        homeWon: number
+        awayWon: number
+        needsDecider: bool
+        lineupsPublished: bool
+        lines: []
+      }
+    }]
+  }
+  errors: null
+}
+
+POST /api/tournaments/divisions/{id}/draw/publish -> 200 application/json
+message: Draw published
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: {
+        homeWon: number
+        awayWon: number
+        needsDecider: bool
+        lineupsPublished: bool
+        lines: []
+      }
+    }]
+  }
+  errors: null
+}
+
+PUT /api/tournaments/matches/{id}/lineups -> 200 application/json
+message: Line-ups saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: {
+        homeWon: number
+        awayWon: number
+        needsDecider: bool
+        lineupsPublished: bool
+        lines: [{
+          number: number
+          isDoubles: bool
+          isDecider: bool
+          home: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          away: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          winner: null
+          outcome: string
+          scores: []
+        }]
+      }
+    }]
+  }
+  errors: null
+}
+
+PUT /api/tournaments/matches/{id}/lines/{id}/result -> 200 application/json
+message: Result saved
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: string
+      outcome: string
+      scores: []
+      battle: {
+        homeWon: number
+        awayWon: number
+        needsDecider: bool
+        lineupsPublished: bool
+        lines: [{
+          number: number
+          isDoubles: bool
+          isDecider: bool
+          home: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          away: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          winner: string
+          outcome: string
+          scores: [{
+            home: number
+            away: number
+            winner: string
+          }]
+        }]
+      }
+    }]
+  }
+  errors: null
+}
+
+GET /api/tournaments/divisions/{id} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: string
+      outcome: string
+      scores: []
+      battle: {
+        homeWon: number
+        awayWon: number
+        needsDecider: bool
+        lineupsPublished: bool
+        lines: [{
+          number: number
+          isDoubles: bool
+          isDecider: bool
+          home: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          away: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          winner: string
+          outcome: string
+          scores: [{
+            home: number
+            away: number
+            winner: string
+          }]
+        }]
+      }
+    }]
+  }
+  errors: null
+}
+
+GET /api/tournaments/public/{slug} -> 200 application/json
+message: OK
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    divisions: [{
+      id: number
+      name: string
+      sport: string
+      type: string
+      drawType: string
+      pairing: string
+      scoring: {
+        key: string
+        sport: string
+        label: string
+        bestOf: number
+        points: number
+        cap: null
+        isSets: bool
+        finalSetIsTiebreak: bool
+      }
+      groupCount: number
+      advancePerGroup: number
+      battleRules: {
+        teamMin: number
+        teamMax: number
+        doubles: number
+        singles: number
+        maxMatchesPerPlayer: number
+        allowRepeatPairs: bool
+        tieBreak: string
+      }
+      hidePlaces: bool
+      drawStatus: string
+      hasResults: bool
+      entryCount: number
+      entries: [{
+        id: number
+        name: string
+        seed: null
+        lot: null
+        players: [{
+          id: number
+          name: string
+          municipality: string
+          province: string
+          club: string
+          level: null
+        }]
+      }]
+      waitingPlayers: []
+      groups: [{
+        number: number
+        name: string
+        isComplete: bool
+        needsLots: bool
+        rows: [{
+          entryId: number
+          name: string
+          won: number
+          lost: number
+          gameDifference: number
+          pointDifference: number
+          needsLot: bool
+          goesThrough: bool
+        }]
+      }]
+      matches: [{
+        id: number
+        stage: string
+        groupNumber: number
+        round: number
+        position: number
+        roundName: string
+        home: {
+          entryId: number
+          name: string
+        }
+        away: {
+          entryId: number
+          name: string
+        }
+        isBye: bool
+        winner: null
+        outcome: string
+        scores: []
+        battle: null
+      }]
+    }]
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/matches/{id}/lines/{id}/result -> 200 application/json
+message: Result cleared
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    sport: string
+    type: string
+    drawType: string
+    pairing: string
+    scoring: {
+      key: string
+      sport: string
+      label: string
+      bestOf: number
+      points: number
+      cap: null
+      isSets: bool
+      finalSetIsTiebreak: bool
+    }
+    groupCount: number
+    advancePerGroup: number
+    battleRules: {
+      teamMin: number
+      teamMax: number
+      doubles: number
+      singles: number
+      maxMatchesPerPlayer: number
+      allowRepeatPairs: bool
+      tieBreak: string
+    }
+    hidePlaces: bool
+    drawStatus: string
+    hasResults: bool
+    entryCount: number
+    entries: [{
+      id: number
+      name: string
+      seed: null
+      lot: null
+      players: [{
+        id: number
+        name: string
+        municipality: string
+        province: string
+        club: string
+        level: string
+      }]
+    }]
+    waitingPlayers: []
+    groups: []
+    matches: [{
+      id: number
+      stage: string
+      groupNumber: null
+      round: number
+      position: number
+      roundName: string
+      home: {
+        entryId: number
+        name: string
+      }
+      away: {
+        entryId: number
+        name: string
+      }
+      isBye: bool
+      winner: null
+      outcome: string
+      scores: []
+      battle: {
+        homeWon: number
+        awayWon: number
+        needsDecider: bool
+        lineupsPublished: bool
+        lines: [{
+          number: number
+          isDoubles: bool
+          isDecider: bool
+          home: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          away: [{
+            id: number
+            name: string
+            municipality: string
+            province: string
+            club: string
+            level: string
+          }]
+          winner: null
+          outcome: string
+          scores: []
+        }]
+      }
+    }]
+  }
+  errors: null
+}
+
+PUT /api/tournaments/matches/{id}/result -> 400 application/json
+message: Enter the result of each match in the battle.
 {
   success: bool
   statusCode: number

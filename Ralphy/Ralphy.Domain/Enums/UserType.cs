@@ -8,6 +8,7 @@ namespace Ralphy.Domain.Enums
     public enum UserType
     {
         Ralphy = 0,
-        Work = 1
+        Work = 1,
+        Organizer = 2
     }
 }

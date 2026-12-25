@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Ralphy.Domain.Entities;
+using Ralphy.Domain.Entities.Tournaments;
 using Ralphy.Domain.Entities.Work;
 using Ralphy.Domain.Enums;
 using Ralphy.Domain.Exceptions;
+using Ralphy.Infrastructure.Data.Configurations;
 
 namespace Ralphy.Infrastructure.Data
 {
@@ -33,6 +35,12 @@ namespace Ralphy.Infrastructure.Data
         public DbSet<WorkItemLabel> WorkItemLabels => Set<WorkItemLabel>();
         public DbSet<Milestone> Milestones => Set<Milestone>();
         public DbSet<PersonalAccessToken> PersonalAccessTokens => Set<PersonalAccessToken>();
+        public DbSet<TournamentOrganizer> TournamentOrganizers => Set<TournamentOrganizer>();
+        public DbSet<Tournament> Tournaments => Set<Tournament>();
+        public DbSet<Division> TournamentDivisions => Set<Division>();
+        public DbSet<Entry> TournamentEntries => Set<Entry>();
+        public DbSet<Player> TournamentPlayers => Set<Player>();
+        public DbSet<Match> TournamentMatches => Set<Match>();
 
         /// <summary>
         /// Every async save goes through here, from a repository or a feature handler, so
@@ -364,6 +372,8 @@ namespace Ralphy.Infrastructure.Data
                 entity.Property(r => r.UserType)
                     .IsRequired()
                     .HasDefaultValue(UserType.Ralphy);
+
+                entity.HasIndex(r => r.UserId);
             });
 
             // User — add PublicId column configuration
@@ -376,6 +386,8 @@ namespace Ralphy.Infrastructure.Data
                 entity.HasIndex(u => u.PublicId)
                     .IsUnique();
             });
+
+            modelBuilder.ConfigureTournaments(Database.IsNpgsql());
         }
     }
 }

@@ -9,6 +9,7 @@ using Ralphy.Infrastructure.Data;
 using Ralphy.Infrastructure.Extensions;
 using Serilog;
 using Ralphy.Domain.Enums;
+using Ralphy.Domain.Enums.Tournaments;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
@@ -123,6 +124,18 @@ try
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<ProjectRole>());
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<WorkItemStatus>());
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<WorkItemPriority>());
+
+            // The tournament endpoints are all new, so all their enums are names.
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<Sport>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<DivisionType>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<DrawType>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<PairingMode>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<PlayerLevel>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<DrawStatus>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<MatchStage>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<MatchOutcome>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<Side>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<BattleTieBreak>());
         })
         .ConfigureApiBehaviorOptions(options =>
         {

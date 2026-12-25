@@ -16,9 +16,11 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
     private string _adminRefresh = "";
     private string _workerRefresh = "";
     private string _workerId = "";
+    private string _organizerRefresh = "";
 
     public string Admin { get; private set; } = "";
     public string Worker { get; private set; } = "";
+    public string Organizer { get; private set; } = "";
 
     public async Task RunAsync()
     {
@@ -29,6 +31,8 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
         await ShoppingListAsync();
         await WorkAsync();
         await WorkUsersAsync();
+        await TournamentSetupAsync();
+        await TournamentPlayAsync();
         await RefusalsAsync();
     }
 
@@ -52,6 +56,13 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
             new { email = "worker@example.com", password = Password });
         Worker = Text(worker, "accessToken");
         _workerRefresh = Text(worker, "refreshToken");
+
+        await Send("POST", "/api/tournaments/admin/organizers",
+            new { name = "Organizer", email = "organizer@example.com", password = Password }, Admin);
+        var organizer = await Send("POST", "/api/tournaments/auth/login",
+            new { email = "organizer@example.com", password = Password });
+        Organizer = Text(organizer, "accessToken");
+        _organizerRefresh = Text(organizer, "refreshToken");
     }
 
     public async Task<string> CreateTokenAsync(params string[] scopes) =>
@@ -280,6 +291,139 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
         await Send("PATCH", $"/api/work/admin/users/{_workerId}/activate", token: Admin);
     }
 
+    private static object Player(string name) => new
+    {
+        name, municipality = "Mamburao", province = "Occidental Mindoro", club = "Picklers", level = "Beginner",
+    };
+
+    private static object Entries(int count) => new
+    {
+        entries = Enumerable.Range(1, count).Select(i => new { players = new[] { Player($"Player {i}") } }),
+    };
+
+    private async Task TournamentSetupAsync()
+    {
+        const string root = "/api/tournaments";
+
+        await Send("GET", $"{root}/auth/me", token: Organizer);
+        var session = await Send("POST", $"{root}/auth/refresh", new { refreshToken = _organizerRefresh });
+        await Send("POST", $"{root}/auth/revoke", new { refreshToken = Text(session, "refreshToken") });
+        await Send("PUT", $"{root}/auth/password",
+            new { currentPassword = Password, newPassword = Password + "2" }, Organizer);
+
+        var organizer = Id(await Send("GET", $"{root}/admin/organizers", token: Admin));
+        await Send("PUT", $"{root}/admin/organizers/{organizer}",
+            new { name = "Organizer", isActive = true, newPassword = Password }, Admin);
+
+        await Send("GET", $"{root}/scoring-rules", token: Organizer);
+        var plan = new { name = "Open", startDate = "2027-02-06", endDate = "2027-02-06", venue = "Gym" };
+        var tournament = Id(await Send("POST", root, plan, Organizer));
+        await Send("PUT", $"{root}/{tournament}", plan, Organizer);
+
+        var doubles = new
+        {
+            name = "Doubles", sport = "Pickleball", type = "Doubles", pairing = "SetByOrganizer",
+            scoring = "pickleball-1x11",
+        };
+        var division = Id(await Send("POST", $"{root}/{tournament}/divisions", doubles, Organizer));
+        await Send("PUT", $"{root}/divisions/{division}", doubles, Organizer);
+        await Send("GET", root, token: Organizer);
+        await Send("GET", $"{root}/{tournament}", token: Organizer);
+
+        var waiting = (await Send("POST", $"{root}/divisions/{division}/entries", Entries(4), Organizer))
+            .GetProperty("data").GetProperty("waitingPlayers").EnumerateArray()
+            .Select(p => p.GetProperty("id").GetInt32()).ToList();
+        await Send("PUT", $"{root}/players/{waiting[0]}", Player("Player One"), Organizer);
+        await Send("POST", $"{root}/divisions/{division}/pairs",
+            new { player1Id = waiting[0], player2Id = waiting[1] }, Organizer);
+        await Send("POST", $"{root}/divisions/{division}/pairs/swap",
+            new { player1Id = waiting[0], player2Id = waiting[2] }, Organizer);
+        var pairs = await Send("POST", $"{root}/divisions/{division}/pairs/random", token: Organizer);
+        var pair = pairs.GetProperty("data").GetProperty("entries")[0].GetProperty("id");
+        await Send("PUT", $"{root}/entries/{pair}", new { seed = 1 }, Organizer);
+        var split = await Send("DELETE", $"{root}/entries/{pair}", token: Organizer);
+        await Send("DELETE",
+            $"{root}/players/{split.GetProperty("data").GetProperty("waitingPlayers")[0].GetProperty("id")}",
+            token: Organizer);
+
+        await Send("DELETE", $"{root}/divisions/{division}", token: Organizer); // asks first
+        await Send("DELETE", $"{root}/divisions/{division}?force=true", token: Organizer);
+        await Send("DELETE", $"{root}/{tournament}", token: Organizer);
+    }
+
+    private async Task TournamentPlayAsync()
+    {
+        const string root = "/api/tournaments";
+        var tournament = await Send("POST", root,
+            new { name = "Open", startDate = "2027-02-06", endDate = "2027-02-06", venue = "Gym" }, Organizer);
+
+        async Task<string> Division(object settings) => Id(await Send(
+            "POST", $"{root}/{Id(tournament)}/divisions", settings, Organizer));
+        static JsonElement FirstMatch(JsonElement division) =>
+            division.GetProperty("data").GetProperty("matches")[0];
+
+        object Played(int home, int away) =>
+            new { outcome = "Played", scores = new[] { new { home, away } } };
+
+        // Three players who each beat one other by the same score: only lots order them.
+        var group = await Division(new
+        {
+            name = "Singles", sport = "Pickleball", type = "Singles", drawType = "RoundRobin",
+            scoring = "pickleball-1x11",
+        });
+        await Send("POST", $"{root}/divisions/{group}/entries", Entries(3), Organizer);
+        await Send("POST", $"{root}/divisions/{group}/draw", token: Organizer);
+        await Send("DELETE", $"{root}/divisions/{group}/draw", token: Organizer);
+        var draw = await Send("POST", $"{root}/divisions/{group}/draw", token: Organizer);
+        var ids = draw.GetProperty("data").GetProperty("entries").EnumerateArray()
+            .Select(e => e.GetProperty("id").GetInt32()).ToList();
+        await Send("POST", $"{root}/divisions/{group}/draw/swap",
+            new { entry1Id = ids[0], entry2Id = ids[1] }, Organizer);
+        draw = await Send("POST", $"{root}/divisions/{group}/draw/publish", token: Organizer);
+        foreach (var match in draw.GetProperty("data").GetProperty("matches").EnumerateArray())
+        {
+            int Place(string side) => ids.IndexOf(match.GetProperty(side).GetProperty("entryId").GetInt32());
+            var homeWins = (Place("home") + 1) % 3 == Place("away");
+            await Send("PUT", $"{root}/matches/{match.GetProperty("id")}/result",
+                homeWins ? Played(11, 5) : Played(5, 11), Organizer);
+        }
+        await Send("PUT", $"{root}/divisions/{group}/lots", new { entryIds = ids }, Organizer);
+        await Send("DELETE", $"{root}/matches/{FirstMatch(draw).GetProperty("id")}/result", token: Organizer);
+
+        var battle = await Division(new
+        {
+            name = "Battle", sport = "Tennis", type = "GroupBattle", scoring = "tennis-1set",
+            teamMin = 2, teamMax = 3, battleDoubles = 1,
+        });
+        var teams = await Send("POST", $"{root}/divisions/{battle}/entries", new
+        {
+            entries = new[] { "Net Setters", "Baseline Barkada" }.Select(teamName => new
+            {
+                teamName, players = new[] { Player("Ana Reyes"), Player("Joy Cruz") },
+            }),
+        }, Organizer);
+        await Send("POST", $"{root}/entries/{teams.GetProperty("data").GetProperty("entries")[0].GetProperty("id")}/players",
+            Player("Leo Santos"), Organizer);
+        await Send("POST", $"{root}/divisions/{battle}/draw", token: Organizer);
+        teams = await Send("POST", $"{root}/divisions/{battle}/draw/publish", token: Organizer);
+
+        var tie = FirstMatch(teams);
+        var tieUrl = $"{root}/matches/{tie.GetProperty("id")}";
+        List<int> Members(string side) => teams.GetProperty("data").GetProperty("entries").EnumerateArray()
+            .Single(e => e.GetProperty("id").GetInt32() == tie.GetProperty(side).GetProperty("entryId").GetInt32())
+            .GetProperty("players").EnumerateArray().Take(2).Select(p => p.GetProperty("id").GetInt32()).ToList();
+        await Send("PUT", $"{tieUrl}/lineups", new
+        {
+            lines = new[] { new { homePlayerIds = Members("home"), awayPlayerIds = Members("away") } },
+            publish = true,
+        }, Organizer);
+        await Send("PUT", $"{tieUrl}/lines/1/result", Played(6, 3), Organizer);
+        await Send("GET", $"{root}/divisions/{battle}", token: Organizer);
+        await Send("GET", $"{root}/public/{Text(tournament, "slug")}");
+        await Send("DELETE", $"{tieUrl}/lines/1/result", token: Organizer);
+        await Send("PUT", $"{tieUrl}/result", Played(6, 5), Organizer); // refused
+    }
+
     /// <summary>The failures clients read: field errors, not found, wrong login.</summary>
     private async Task RefusalsAsync()
     {
@@ -341,7 +485,8 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
     }
 
     private static string WithoutIds(string url) => string.Join('/', url.Split('?')[0].Split('/')
-        .Select(part => int.TryParse(part, out _) ? "{id}" : Guid.TryParse(part, out _) ? "{guid}" : part));
+        .Select((part, i) => url.StartsWith("/api/tournaments/public/") && i == 4 ? "{slug}"
+            : int.TryParse(part, out _) ? "{id}" : Guid.TryParse(part, out _) ? "{guid}" : part));
 
     private static string Id(JsonElement response) => Text(response, "id");
 

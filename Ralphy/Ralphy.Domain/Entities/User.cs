@@ -12,6 +12,5 @@
         // Navigation properties
         public ICollection<Post> Posts { get; set; } = new List<Post>();
 
-        public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
     }
 }

@@ -54,6 +54,24 @@ Features/
 `LabelDto` is still in `Ralphy.Application` and `ILabelRepository` still has one
 method, because tasks use both and have not moved.
 
+### Tournaments
+
+`Features/Tournaments` holds the tournament site's API. `Rules/` is plain code
+without a database, and is where a rule of play belongs:
+
+- `ScoringRules`: what counts as a final score in each sport.
+- `DrawMaker`: seeds, byes, clubmates apart, groups, round robins.
+- `Standings`: wins, then the match between two level entries, game difference,
+  point difference, lots.
+- `Battles`: who won a group battle.
+- `Progress.Refresh`: fills each knockout match from the results before it. It runs
+  after every change and reports which later results the change made invalid, so the
+  handler can ask before removing them.
+
+Every change to a draw also touches its `Division` row, whose `xmin` is the
+concurrency token. Two results saved at the same moment can't overwrite each other:
+the second gets a 409.
+
 ### Domain entities
 
 | Entity | Notes |
@@ -67,6 +85,7 @@ method, because tasks use both and have not moved.
 | `ContactMessage` | Messages from the About-page contact form (read/unread). |
 | `User`, `RefreshToken` | Admin auth (JWT access + refresh tokens). |
 | `WorkUser`, `TimeLog` | The Work module (formerly Timekeeping): a separate lightweight system with its own auth (`/api/work/*`), user management and CSV export. Its CLR types live under `Entities/Work/`; the physical tables are still named `TimekeepingUsers`/`TimeLogs`, pinned via `ToTable`. |
+| `TournamentOrganizer`, `Tournament`, `Division`, `Entry`, `Player`, `Match`, `BattleLine` | The tournament site: its own accounts, draws and results. Types live under `Entities/Tournaments/`, tables are prefixed `Tournament`. |
 
 ### Entity relationships
 

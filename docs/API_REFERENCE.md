@@ -242,6 +242,44 @@ project.
 **409 Conflict** from a board move means someone else moved the card first —
 refetch the board rather than showing an error.
 
+## Tournaments — `/api/tournaments` (tournament site)
+
+Organizers are a third identity space (`user_type` = `Organizer`): they can open
+neither the blog admin nor the Work module. Only the site owner adds them, on the
+portfolio's `/admin/organizers` page. Someone else's tournament answers 404.
+
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| POST | `/tournaments/auth/login` · `/refresh` · `/revoke` | 🌐 | Organizer session |
+| GET/PUT | `/tournaments/auth/me` · `/password` | 🔒 `Organizer` | Changing the password ends every session |
+| GET/POST/PUT | `/tournaments/admin/organizers[/{id}]` | 🔒 `RalphyAdmin` | Add, rename, turn off, set a password |
+| GET | `/tournaments/public/{slug}` | 🌐 | Everything the shared page shows; nothing in draft |
+
+Every route below is `🔒 Organizer`. Those that change a division answer with the
+whole division, because one change can move several matches.
+
+| Method | Route | Description |
+|---|---|---|
+| CRUD | `/tournaments[/{id}]` | The organizer's own tournaments |
+| GET | `/tournaments/scoring-rules` | Choices per sport; the first is the default |
+| POST | `/tournaments/{id}/divisions` | |
+| GET/PUT/DELETE | `/tournaments/divisions/{id}` | Settings lock once a draw or results depend on them |
+| POST | `/tournaments/divisions/{id}/entries` | One or many: a player, a pair, or a team |
+| PUT/DELETE | `/tournaments/entries/{id}` | Seed, team name. Deleting a made pair only splits it |
+| POST | `/tournaments/entries/{id}/players` | Adds a team member |
+| PUT/DELETE | `/tournaments/players/{id}` | |
+| POST | `/tournaments/divisions/{id}/pairs` · `/pairs/random` · `/pairs/swap` | Doubles without own partners |
+| POST/DELETE | `/tournaments/divisions/{id}/draw` | Make (or remake) and remove |
+| POST | `/tournaments/divisions/{id}/draw/swap` · `/draw/publish` | Results need a published draw |
+| PUT | `/tournaments/divisions/{id}/lots` | Orders entries still level after every tiebreak |
+| PUT/DELETE | `/tournaments/matches/{id}/result` | `outcome`: `Played`, `Walkover` or `Retired` |
+| PUT | `/tournaments/matches/{id}/lineups` | Group battles; `publish: true` shows both teams' at once |
+| PUT/DELETE | `/tournaments/matches/{id}/lines/{number}/result` | One match inside a battle |
+
+**409 with `data.needsConfirmation`** means the change would throw results or
+players away. Ask, then send it again with `?force=true`. **409 without it** means
+someone else changed the division first: reload it.
+
 ## Sitemap (v2.0)
 
 | Method | Route | Auth | Description |
