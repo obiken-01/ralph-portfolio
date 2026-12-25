@@ -19,4 +19,8 @@ public class Player : BaseEntity
     /// <summary>Null while a doubles player still waits for a partner.</summary>
     public int? EntryId { get; set; }
     public Entry? Entry { get; set; }
+
+    /// <summary>Null for a player the organizer added.</summary>
+    public int? SignUpId { get; set; }
+    public SignUp? SignUp { get; set; }
 }

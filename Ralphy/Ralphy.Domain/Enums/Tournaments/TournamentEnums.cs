@@ -8,12 +8,18 @@ public enum DivisionType { Singles, Doubles, GroupBattle }
 
 public enum DrawType { Knockout, RoundRobin, GroupsThenKnockout }
 
-/// <summary>How doubles pairs are made.</summary>
+/// <summary>
+/// How doubles pairs are made. For group battles: OwnPartner means whole teams enter,
+/// SetByOrganizer means players enter alone and the organizer forms the teams.
+/// </summary>
 public enum PairingMode { OwnPartner, Random, SetByOrganizer }
 
 public enum PlayerLevel { Novice, Beginner, Intermediate, Advanced }
 
 public enum DrawStatus { None, Draft, Published }
+
+/// <summary>Waiting for a place is not stored: it follows from the limit and the order.</summary>
+public enum SignUpStatus { Pending, Approved, Declined }
 
 public enum MatchStage { Group, Knockout }
 

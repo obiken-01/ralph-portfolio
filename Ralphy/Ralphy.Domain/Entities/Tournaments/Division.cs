@@ -30,6 +30,18 @@ public class Division : BaseEntity
     /// <summary>Keeps municipality, province and club off the public page.</summary>
     public bool HidePlaces { get; set; }
 
+    // Online sign-up
+    public bool SignUpOpen { get; set; }
+
+    /// <summary>The last day to sign up, in the Philippines. Null means no closing date.</summary>
+    public DateOnly? SignUpClosesOn { get; set; }
+
+    /// <summary>
+    /// How many players, pairs or teams there is room for, counted the way they sign up.
+    /// Later ones wait. Null means no limit.
+    /// </summary>
+    public int? SignUpLimit { get; set; }
+
     public DrawStatus DrawStatus { get; set; }
 
     /// <summary>
@@ -44,5 +56,6 @@ public class Division : BaseEntity
 
     public ICollection<Entry> Entries { get; set; } = new List<Entry>();
     public ICollection<Player> Players { get; set; } = new List<Player>();
+    public ICollection<SignUp> SignUps { get; set; } = new List<SignUp>();
     public ICollection<Match> Matches { get; set; } = new List<Match>();
 }

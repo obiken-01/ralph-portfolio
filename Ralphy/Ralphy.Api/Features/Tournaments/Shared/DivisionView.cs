@@ -1,4 +1,6 @@
+using Ralphy.Api.Features.Tournaments.Entries;
 using Ralphy.Api.Features.Tournaments.Rules;
+using Ralphy.Api.Features.Tournaments.SignUps;
 using Ralphy.Domain.Entities.Tournaments;
 using Ralphy.Domain.Enums.Tournaments;
 
@@ -37,11 +39,21 @@ public record RowView(
 
 public record GroupView(int Number, string Name, bool IsComplete, bool NeedsLots, List<RowView> Rows);
 
+/// <summary>A sign-up that is not approved, with the people on it.</summary>
+public record SignUpView(
+    int Id, string Code, SignUpState State, int? WaitlistPlace, DateTime SentAt, string? TeamName,
+    List<PlayerRequest> Players);
+
+/// <summary>IsOn is the organizer's switch. IsOpen also looks at the closing date and the draw.</summary>
+public record SignUpSettingsView(
+    bool IsOn, bool IsOpen, SignUpKind Kind, DateOnly? ClosesOn, int? Limit, int Taken);
+
 public record DivisionView(
     int Id, string Name, Sport Sport, DivisionType Type, DrawType DrawType, PairingMode Pairing,
     ScoringView Scoring, int GroupCount, int AdvancePerGroup, BattleRulesView BattleRules,
     bool HidePlaces, DrawStatus DrawStatus, bool HasResults, int EntryCount,
-    List<EntryView> Entries, List<PlayerView> WaitingPlayers, List<GroupView> Groups, List<MatchView> Matches);
+    List<EntryView> Entries, List<PlayerView> WaitingPlayers, List<GroupView> Groups, List<MatchView> Matches,
+    SignUpSettingsView SignUp, List<SignUpView> SignUps);
 
 public static class DivisionViews
 {
@@ -49,7 +61,7 @@ public static class DivisionViews
         new(r.Key, r.Sport, r.Label, r.BestOf, r.Points, r.Cap, r.IsSets, r.FinalSetIsTiebreak);
 
     /// <summary>
-    /// The whole division. The public version leaves out levels, unpaired players,
+    /// The whole division. The public version leaves out levels, unpaired players, sign-ups,
     /// a draw or line-ups that are not published, and places if the organizer hid them.
     /// </summary>
     public static DivisionView ToView(this Division division, bool isPublic = false)
@@ -124,7 +136,15 @@ public static class DivisionViews
                 .OrderBy(p => p.Id).Select(Player).ToList(),
             groups,
             matches.OrderBy(m => m.Stage).ThenBy(m => m.GroupNumber).ThenBy(m => m.Round)
-                .ThenBy(m => m.Position).Select(Match).ToList());
+                .ThenBy(m => m.Position).Select(Match).ToList(),
+            new(division.SignUpOpen, SignUpRules.IsOpen(division), SignUpRules.Kind(division),
+                division.SignUpClosesOn, division.SignUpLimit, SignUpRules.Taken(division)),
+            isPublic ? [] : division.SignUps.Where(s => s.Status != SignUpStatus.Approved)
+                .OrderBy(s => s.Id).Select(s =>
+                {
+                    var (state, place) = SignUpRules.State(division, s);
+                    return new SignUpView(s.Id, s.Code, state, place, s.CreatedAt, s.TeamName, s.People());
+                }).ToList());
     }
 
     private static string RoundName(int round, int rounds) => (rounds - round) switch

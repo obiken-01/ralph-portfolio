@@ -72,6 +72,12 @@ Every change to a draw also touches its `Division` row, whose `xmin` is the
 concurrency token. Two results saved at the same moment can't overwrite each other:
 the second gets a 409.
 
+Online sign-up (`SignUps/`) is the exception: the public form only adds a `SignUp`
+row and leaves the division alone, so many people can send it at once. Nobody becomes
+a `Player` before the organizer approves. "Waitlisted" is not stored: `SignUpRules`
+works it out from the limit, the places taken and the order of the pending sign-ups,
+so people move up on their own when a place frees.
+
 ### Domain entities
 
 | Entity | Notes |
@@ -85,7 +91,7 @@ the second gets a 409.
 | `ContactMessage` | Messages from the About-page contact form (read/unread). |
 | `User`, `RefreshToken` | Admin auth (JWT access + refresh tokens). |
 | `WorkUser`, `TimeLog` | The Work module (formerly Timekeeping): a separate lightweight system with its own auth (`/api/work/*`), user management and CSV export. Its CLR types live under `Entities/Work/`; the physical tables are still named `TimekeepingUsers`/`TimeLogs`, pinned via `ToTable`. |
-| `TournamentOrganizer`, `Tournament`, `Division`, `Entry`, `Player`, `Match`, `BattleLine` | The tournament site: its own accounts, draws and results. Types live under `Entities/Tournaments/`, tables are prefixed `Tournament`. |
+| `TournamentOrganizer`, `Tournament`, `Division`, `Entry`, `Player`, `SignUp`, `Match`, `BattleLine` | The tournament site: its own accounts, draws and results. Types live under `Entities/Tournaments/`, tables are prefixed `Tournament`. |
 
 ### Entity relationships
 

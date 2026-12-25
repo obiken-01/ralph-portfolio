@@ -5,6 +5,7 @@ using Ralphy.Api.Features.Tournaments.Organizers;
 using Ralphy.Api.Features.Tournaments.PublicPage;
 using Ralphy.Api.Features.Tournaments.Results;
 using Ralphy.Api.Features.Tournaments.Setup;
+using Ralphy.Api.Features.Tournaments.SignUps;
 
 namespace Ralphy.Api.Features.Tournaments;
 
@@ -39,6 +40,15 @@ internal static class TournamentFeatures
         services.AddScoped<DrawPairs>();
         services.AddScoped<MakePair>();
         services.AddScoped<SwapPartners>();
+        services.AddScoped<FormTeam>();
+        services.AddScoped<JoinTeam>();
+
+        services.AddScoped<GetSignUpPage>();
+        services.AddScoped<SendSignUp>();
+        services.AddScoped<GetSignUpStatus>();
+        services.AddScoped<SaveSignUpSettings>();
+        services.AddScoped<ApproveSignUp>();
+        services.AddScoped<DeclineSignUp>();
 
         services.AddScoped<MakeDraw>();
         services.AddScoped<RemoveDraw>();

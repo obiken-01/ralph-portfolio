@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using Ralphy.Api.Features;
+using Ralphy.Api.Features.Tournaments.Shared;
+using Ralphy.Api.Features.Tournaments.SignUps;
 using Ralphy.Application.Common;
 using Ralphy.Application.Extensions;
 using Ralphy.Infrastructure.Data;
@@ -91,6 +93,15 @@ try
             limiterOptions.QueueLimit = 0;
         });
 
+        // The tournament sign-up form is open to anyone. Counted per visitor; generous,
+        // because a mobile network can put many people behind one address. Railway's edge
+        // sets X-Real-IP itself, so a caller can't choose it.
+        options.AddPolicy(SignUpsController.RateLimit, context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                context.Request.Headers["X-Real-IP"].FirstOrDefault()
+                    ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new() { PermitLimit = 30, Window = TimeSpan.FromMinutes(10) }));
+
         options.RejectionStatusCode = 429;
 
         options.OnRejected = async (context, cancellationToken) =>
@@ -136,6 +147,8 @@ try
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<MatchOutcome>());
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<Side>());
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<BattleTieBreak>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<SignUpKind>());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter<SignUpState>());
         })
         .ConfigureApiBehaviorOptions(options =>
         {

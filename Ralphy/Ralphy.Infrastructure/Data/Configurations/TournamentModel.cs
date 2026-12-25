@@ -62,6 +62,18 @@ internal static class TournamentModel
                 .WithMany(e => e.Players)
                 .HasForeignKey(p => p.EntryId)
                 .OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(p => p.SignUp)
+                .WithMany(s => s.Players)
+                .HasForeignKey(p => p.SignUpId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<SignUp>(entity =>
+        {
+            entity.ToTable("TournamentSignUps");
+            entity.Property(s => s.Code).HasMaxLength(40);
+            entity.Property(s => s.TeamName).HasMaxLength(80);
+            entity.HasIndex(s => s.Code).IsUnique();
         });
 
         modelBuilder.Entity<Match>(entity =>

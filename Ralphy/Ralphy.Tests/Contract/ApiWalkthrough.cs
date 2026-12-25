@@ -33,6 +33,7 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
         await WorkUsersAsync();
         await TournamentSetupAsync();
         await TournamentPlayAsync();
+        await TournamentSignUpAsync();
         await RefusalsAsync();
     }
 
@@ -424,6 +425,45 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
         await Send("PUT", $"{tieUrl}/result", Played(6, 5), Organizer); // refused
     }
 
+    private async Task TournamentSignUpAsync()
+    {
+        const string root = "/api/tournaments";
+        var tournament = await Send("POST", root,
+            new { name = "Open", startDate = "2027-02-06", endDate = "2027-02-06", venue = "Gym" }, Organizer);
+        var page = $"{root}/public/{Text(tournament, "slug")}";
+
+        // Players sign up alone, and the organizer forms the teams.
+        var division = Id(await Send("POST", $"{root}/{Id(tournament)}/divisions", new
+        {
+            name = "Battle", sport = "Tennis", type = "GroupBattle", pairing = "SetByOrganizer",
+            scoring = "tennis-1set", teamMin = 2, teamMax = 3, battleDoubles = 1,
+        }, Organizer));
+        await Send("PUT", $"{root}/divisions/{division}/sign-up",
+            new { isOpen = true, closesOn = "2099-01-31", limit = 3 }, Organizer);
+
+        var code = "";
+        for (var i = 1; i <= 5; i++)
+            code = Text(await Send("POST", $"{page}/divisions/{division}/sign-ups",
+                new { players = new[] { Player($"Player {i}") } }), "code");
+        await Send("GET", $"{page}/sign-up");
+        await Send("GET", $"{root}/public/sign-ups/{code}");
+
+        var view = await Send("GET", $"{root}/divisions/{division}", token: Organizer);
+        var signUps = view.GetProperty("data").GetProperty("signUps").EnumerateArray()
+            .Select(s => s.GetProperty("id").GetInt32()).ToList();
+        await Send("POST", $"{root}/sign-ups/{signUps[4]}/decline", token: Organizer);
+        foreach (var signUp in signUps.Take(3))
+            view = await Send("POST", $"{root}/sign-ups/{signUp}/approve", token: Organizer);
+        await Send("POST", $"{root}/sign-ups/{signUps[3]}/approve", token: Organizer); // full, so it asks
+
+        var waiting = view.GetProperty("data").GetProperty("waitingPlayers").EnumerateArray()
+            .Select(p => p.GetProperty("id").GetInt32()).ToList();
+        var team = (await Send("POST", $"{root}/divisions/{division}/teams",
+                new { teamName = "Net Setters", playerIds = waiting.Take(2) }, Organizer))
+            .GetProperty("data").GetProperty("entries")[0].GetProperty("id");
+        await Send("POST", $"{root}/entries/{team}/players/{waiting[2]}", token: Organizer);
+    }
+
     /// <summary>The failures clients read: field errors, not found, wrong login.</summary>
     private async Task RefusalsAsync()
     {
@@ -485,7 +525,8 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
     }
 
     private static string WithoutIds(string url) => string.Join('/', url.Split('?')[0].Split('/')
-        .Select((part, i) => url.StartsWith("/api/tournaments/public/") && i == 4 ? "{slug}"
+        .Select((part, i) => url.StartsWith("/api/tournaments/public/sign-ups/") && i == 5 ? "{code}"
+            : url.StartsWith("/api/tournaments/public/") && i == 4 && part != "sign-ups" ? "{slug}"
             : int.TryParse(part, out _) ? "{id}" : Guid.TryParse(part, out _) ? "{guid}" : part));
 
     private static string Id(JsonElement response) => Text(response, "id");
