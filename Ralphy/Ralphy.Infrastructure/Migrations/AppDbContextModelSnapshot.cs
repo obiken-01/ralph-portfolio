@@ -562,6 +562,15 @@ namespace Ralphy.Infrastructure.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<DateOnly?>("SignUpClosesOn")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("SignUpLimit")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("SignUpOpen")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("Sport")
                         .HasColumnType("integer");
 
@@ -731,6 +740,9 @@ namespace Ralphy.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int?>("SignUpId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -740,7 +752,52 @@ namespace Ralphy.Infrastructure.Migrations
 
                     b.HasIndex("EntryId");
 
+                    b.HasIndex("SignUpId");
+
                     b.ToTable("TournamentPlayers", (string)null);
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.SignUp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DivisionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("People")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TeamName")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("DivisionId");
+
+                    b.ToTable("TournamentSignUps", (string)null);
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Tournament", b =>
@@ -1489,9 +1546,27 @@ namespace Ralphy.Infrastructure.Migrations
                         .HasForeignKey("EntryId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.SignUp", "SignUp")
+                        .WithMany("Players")
+                        .HasForeignKey("SignUpId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Division");
 
                     b.Navigation("Entry");
+
+                    b.Navigation("SignUp");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.SignUp", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Division", "Division")
+                        .WithMany("SignUps")
+                        .HasForeignKey("DivisionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Division");
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Tournament", b =>
@@ -1645,6 +1720,8 @@ namespace Ralphy.Infrastructure.Migrations
                     b.Navigation("Matches");
 
                     b.Navigation("Players");
+
+                    b.Navigation("SignUps");
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Entry", b =>
@@ -1655,6 +1732,11 @@ namespace Ralphy.Infrastructure.Migrations
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Match", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.SignUp", b =>
+                {
+                    b.Navigation("Players");
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Tournament", b =>

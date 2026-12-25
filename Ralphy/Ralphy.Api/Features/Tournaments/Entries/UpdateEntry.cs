@@ -36,9 +36,7 @@ public class UpdateEntry(AppDbContext db)
             var name = request.TeamName?.Trim();
             if (string.IsNullOrEmpty(name))
                 throw new InvalidOperationException("Give the team a name.");
-            if (division.Entries.Any(e => e.Id != id
-                && string.Equals(e.TeamName, name, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException($"There is already a team called {name}.");
+            Teams.EnsureNameIsFree(division, name, except: id);
             entry.TeamName = name;
         }
 

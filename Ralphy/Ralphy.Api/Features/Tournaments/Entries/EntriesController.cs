@@ -39,6 +39,15 @@ public class EntriesController : ControllerBase
         int id, [FromBody] PlayerRequest request, AddTeamMember add, CancellationToken ct) =>
         Division(await add.HandleAsync(id, User.GetOrganizerId(), request, ct), "Member added");
 
+    [HttpPost("entries/{id:int}/players/{playerId:int}")]
+    public async Task<IActionResult> JoinTeam(int id, int playerId, JoinTeam join, CancellationToken ct) =>
+        Division(await join.HandleAsync(id, playerId, User.GetOrganizerId(), ct), "Member added");
+
+    [HttpPost("divisions/{id:int}/teams")]
+    public async Task<IActionResult> FormTeam(
+        int id, [FromBody] FormTeamRequest request, FormTeam form, CancellationToken ct) =>
+        Division(await form.HandleAsync(id, User.GetOrganizerId(), request, ct), "Team made");
+
     [HttpPut("players/{id:int}")]
     public async Task<IActionResult> UpdatePlayer(
         int id, [FromBody] PlayerRequest request, UpdatePlayer update, CancellationToken ct) =>

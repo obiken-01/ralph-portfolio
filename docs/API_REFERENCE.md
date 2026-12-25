@@ -254,6 +254,9 @@ portfolio's `/admin/organizers` page. Someone else's tournament answers 404.
 | GET/PUT | `/tournaments/auth/me` · `/password` | 🔒 `Organizer` | Changing the password ends every session |
 | GET/POST/PUT | `/tournaments/admin/organizers[/{id}]` | 🔒 `RalphyAdmin` | Add, rename, turn off, set a password |
 | GET | `/tournaments/public/{slug}` | 🌐 | Everything the shared page shows; nothing in draft |
+| GET | `/tournaments/public/{slug}/sign-up` | 🌐 | What the sign-up form needs, for the divisions with sign-up on |
+| POST | `/tournaments/public/{slug}/divisions/{id}/sign-ups` | 🌐 | Sends the form. Answers with the `code` of the private status link. 30 per visitor per 10 minutes, then 429 |
+| GET | `/tournaments/public/sign-ups/{code}` | 🌐 | `Pending`, `Waitlisted` (with its place), `Approved` or `Declined` |
 
 Every route below is `🔒 Organizer`. Those that change a division answer with the
 whole division, because one change can move several matches.
@@ -268,6 +271,10 @@ whole division, because one change can move several matches.
 | PUT/DELETE | `/tournaments/entries/{id}` | Seed, team name. Deleting a made pair only splits it |
 | POST | `/tournaments/entries/{id}/players` | Adds a team member |
 | PUT/DELETE | `/tournaments/players/{id}` | |
+| PUT | `/tournaments/divisions/{id}/sign-up` | Open or close online sign-up, closing date, limit |
+| POST | `/tournaments/sign-ups/{id}/approve` · `/decline` | Approving adds the players. Beyond the limit it asks first |
+| POST | `/tournaments/divisions/{id}/teams` | Makes a team from players who entered alone |
+| POST | `/tournaments/entries/{id}/players/{playerId}` | Puts a waiting player in a team |
 | POST | `/tournaments/divisions/{id}/pairs` · `/pairs/random` · `/pairs/swap` | Doubles without own partners |
 | POST/DELETE | `/tournaments/divisions/{id}/draw` | Make (or remake) and remove |
 | POST | `/tournaments/divisions/{id}/draw/swap` · `/draw/publish` | Results need a published draw |

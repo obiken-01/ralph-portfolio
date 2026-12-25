@@ -70,6 +70,7 @@ public sealed class TournamentFlowTests : IAsyncLifetime
             ("PUT", $"/entries/{entry}", new { seed = 1 }),
             ("PUT", $"/players/{player}", someone),
             ("PUT", $"/matches/{match}/result", played),
+            ("PUT", $"/divisions/{Id(division)}/sign-up", new { isOpen = false }),
         })
         {
             var (status, _) = await Send(method, url, body, other);
@@ -356,6 +357,181 @@ public sealed class TournamentFlowTests : IAsyncLifetime
         Winner(Match(division, 1, 0)).Should().Be("Home");
     }
 
+    // ── Online sign-up ───────────────────────────────────────────────
+
+    [Fact]
+    public async Task Sign_ups_beyond_the_limit_wait_and_move_up_when_a_place_frees()
+    {
+        var division = await SignUpDivisionAsync(new { type = "Singles" }, limit: 2);
+        var codes = new List<string>();
+        for (var i = 0; i < 4; i++)
+            codes.Add(await SignUp(division, Someone()));
+
+        (await StatusAsync(codes[1])).Should().Be(("Pending", null));
+        (await StatusAsync(codes[2])).Should().Be(("Waitlisted", 1));
+        (await StatusAsync(codes[3])).Should().Be(("Waitlisted", 2));
+
+        division = await Decide(division, codes[0], "decline");
+        (await StatusAsync(codes[0])).Should().Be(("Declined", null));
+        (await StatusAsync(codes[2])).Should().Be(("Pending", null));
+        (await StatusAsync(codes[3])).Should().Be(("Waitlisted", 1));
+
+        division = await Decide(division, codes[1], "approve");
+        division = await Decide(division, codes[2], "approve");
+        division.GetProperty("entries").GetArrayLength().Should().Be(2);
+        (await StatusAsync(codes[3])).Should().Be(("Waitlisted", 1));
+
+        // Going over the limit is the organizer's choice, and so is changing their mind.
+        var last = SignUpId(division, codes[3]);
+        (await Send("POST", $"/sign-ups/{last}/approve")).Status.Should().Be(HttpStatusCode.Conflict);
+        division = await Ok("POST", $"/sign-ups/{last}/approve?force=true");
+        division = await Ok("POST", $"/sign-ups/{SignUpId(division, codes[0])}/approve?force=true");
+        division.GetProperty("entries").GetArrayLength().Should().Be(4);
+        division.GetProperty("signUps").GetArrayLength().Should().Be(0);
+        (await StatusAsync(codes[0])).Should().Be(("Approved", null));
+
+        // Removing the entry shows on the link too.
+        await Ok("DELETE", $"/entries/{Id(division.GetProperty("entries")[0])}");
+        (await StatusAsync(codes[1])).Should().Be(("Declined", null));
+    }
+
+    [Fact]
+    public async Task Sign_up_closes_by_hand_after_its_date_and_once_there_is_a_draw()
+    {
+        var division = await DivisionAsync(new { type = "Singles" });
+        var url = $"/divisions/{Id(division)}/sign-up";
+        await Refused(division, "closed", Someone());
+
+        (await Send("PUT", url, new { isOpen = true, closesOn = "2020-01-01" })).Status
+            .Should().Be(HttpStatusCode.BadRequest);
+        (await Send("PUT", url, new { isOpen = true, limit = 0 })).Status.Should().Be(HttpStatusCode.BadRequest);
+
+        division = await Ok("PUT", url, new { isOpen = true, closesOn = "2099-01-01" });
+        await SignUp(division, Someone());
+
+        await Ok("PUT", url, new { isOpen = false, closesOn = "2020-01-01" });
+        await Refused(division, "closed", Someone());
+
+        await Ok("PUT", url, new { isOpen = true });
+        division = await AddPlayers(division, 2);
+        division = await Ok("POST", $"/divisions/{Id(division)}/draw");
+        division.GetProperty("signUp").GetProperty("isOpen").GetBoolean().Should().BeFalse();
+        await Refused(division, "closed", Someone());
+
+        var waiting = Id(division.GetProperty("signUps")[0]);
+        (await Send("POST", $"/sign-ups/{waiting}/approve")).Status.Should().Be(HttpStatusCode.BadRequest);
+        (await Send("POST", $"/sign-ups/{waiting}/decline")).Status.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Pairs_sign_up_together_and_nobody_signs_up_twice()
+    {
+        var division = await SignUpDivisionAsync(new { pairing = "OwnPartner" }, limit: 1);
+        object Named(string name) => new { name, municipality = "Mamburao", province = "Occidental Mindoro", level = "Novice" };
+
+        await Refused(division, "both players", Named("Ana Reyes"));
+        await Refused(division, "already signed up", Named("Ana Reyes"), Named(" ana  reyes"));
+        var code = await SignUp(division, Named("Ana Reyes"), Named("Joy Cruz"));
+        await Refused(division, "already signed up", Named("Leo Santos"), Named("JOY CRUZ"));
+
+        // Until the organizer decides, nothing of it is on the public page.
+        var shown = await Public();
+        shown.GetProperty("signUps").GetArrayLength().Should().Be(0);
+        shown.ToString().Should().NotContain("Ana Reyes").And.NotContain(code);
+
+        division = await Decide(division, code, "approve");
+        division.GetProperty("entries")[0].GetProperty("players").GetArrayLength().Should().Be(2);
+        division.GetProperty("signUp").GetProperty("taken").GetInt32().Should().Be(1);
+        await Refused(division, "already signed up", Named("Ana Reyes"), Named("Leo Santos"));
+
+        // Someone who was declined may try again.
+        code = await SignUp(division, Named("Leo Santos"), Named("Mia Tan"));
+        await Decide(division, code, "decline");
+        await SignUp(division, Named("Leo Santos"), Named("Mia Tan"));
+    }
+
+    [Fact]
+    public async Task Whole_teams_sign_up_or_the_organizer_forms_them()
+    {
+        var battle = new { type = "GroupBattle", battleDoubles = 1, teamMin = 2, teamMax = 3 };
+        var division = await SignUpDivisionAsync(battle);
+        var url = $"/public/{_slug}/divisions/{Id(division)}/sign-ups";
+        object Team(string? teamName) => new { teamName, players = new[] { Someone(), Someone() } };
+
+        (await Send("POST", url, Team(null), null)).Status.Should().Be(HttpStatusCode.BadRequest);
+        (await Send("POST", url, Team("Net Setters"), null)).Status.Should().Be(HttpStatusCode.OK);
+        (await Send("POST", url, Team("net setters "), null)).Status.Should().Be(HttpStatusCode.BadRequest);
+
+        var settings = new Dictionary<string, object>
+        {
+            ["name"] = "Battle", ["sport"] = "Pickleball", ["scoring"] = "pickleball-1x11", ["type"] = "GroupBattle",
+            ["battleDoubles"] = 1, ["teamMin"] = 2, ["teamMax"] = 3, ["pairing"] = "SetByOrganizer",
+        };
+        (await Send("PUT", $"/divisions/{Id(division)}", settings)).Status.Should()
+            .Be(HttpStatusCode.BadRequest, "a whole team is still waiting for an answer");
+        await Ok("POST", $"/sign-ups/{Id((await Reload(division)).GetProperty("signUps")[0])}/decline");
+        division = await Ok("PUT", $"/divisions/{Id(division)}", settings);
+        division.GetProperty("signUp").GetProperty("kind").GetString().Should().Be("Player");
+
+        for (var i = 0; i < 5; i++)
+            division = await Decide(division, await SignUp(division, Someone()), "approve");
+        var waiting = division.GetProperty("waitingPlayers").EnumerateArray().Select(Id).ToList();
+        waiting.Should().HaveCount(5);
+
+        var teams = $"/divisions/{Id(division)}/teams";
+        (await Send("POST", teams, new { teamName = "A", playerIds = waiting.Take(1) })).Status
+            .Should().Be(HttpStatusCode.BadRequest);
+        division = await Ok("POST", teams, new { teamName = "A", playerIds = waiting.Take(2) });
+        (await Send("POST", teams, new { teamName = "B", playerIds = waiting.Skip(1).Take(2) })).Status
+            .Should().Be(HttpStatusCode.BadRequest, "one of them is in team A");
+        division = await Ok("POST", teams, new { teamName = "B", playerIds = waiting.Skip(2).Take(2) });
+
+        var draw = $"/divisions/{Id(division)}/draw";
+        (await Send("POST", draw)).Status.Should().Be(HttpStatusCode.BadRequest, "one player has no team");
+        await Ok("POST", $"/entries/{Id(division.GetProperty("entries")[0])}/players/{waiting[4]}");
+        await Ok("POST", draw);
+        await Ok("DELETE", draw);
+
+        division = await Ok("DELETE", $"/entries/{Id(division.GetProperty("entries")[0])}");
+        division.GetProperty("waitingPlayers").GetArrayLength().Should().Be(3);
+    }
+
+    [Fact]
+    public async Task One_visitor_cannot_flood_the_form()
+    {
+        var division = await SignUpDivisionAsync(new { type = "Singles" });
+        for (var i = 0; i < 30; i++)
+            await SignUp(division, Someone());
+
+        async Task<HttpStatusCode> From(string? address)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post,
+                $"/api/tournaments/public/{_slug}/divisions/{Id(division)}/sign-ups")
+            {
+                Content = JsonContent.Create(new { players = new[] { Someone() } }),
+            };
+            if (address is not null)
+                request.Headers.Add("X-Real-IP", address);
+            using var response = await _client.SendAsync(request);
+            return response.StatusCode;
+        }
+        (await From(null)).Should().Be(HttpStatusCode.TooManyRequests);
+        (await From("203.0.113.9")).Should().Be(HttpStatusCode.OK, "someone else is not held back");
+    }
+
+    [Fact]
+    public async Task Only_its_own_organizer_decides_a_sign_up()
+    {
+        var division = await SignUpDivisionAsync(new { type = "Singles" });
+        await SignUp(division, Someone());
+        var id = Id((await Reload(division)).GetProperty("signUps")[0]);
+        var other = await OrganizerAsync("two@example.com");
+
+        foreach (var what in new[] { "approve", "decline" })
+            (await Send("POST", $"/sign-ups/{id}/{what}", null, other)).Status.Should().Be(HttpStatusCode.NotFound);
+        (await Send("GET", "/public/sign-ups/not-a-code", null, null)).Status.Should().Be(HttpStatusCode.NotFound);
+    }
+
     // ── Public page ──────────────────────────────────────────────────
 
     [Fact]
@@ -407,6 +583,37 @@ public sealed class TournamentFlowTests : IAsyncLifetime
             body[property.Name] = property.GetValue(settings)!;
         return Ok("POST", $"/{_tournament}/divisions", body);
     }
+
+    private async Task<JsonElement> SignUpDivisionAsync(object settings, int? limit = null) =>
+        await Ok("PUT", $"/divisions/{Id(await DivisionAsync(settings))}/sign-up", new { isOpen = true, limit });
+
+    private async Task<string> SignUp(JsonElement division, params object[] players)
+    {
+        var (status, body) = await Send("POST", $"/public/{_slug}/divisions/{Id(division)}/sign-ups", new { players }, null);
+        status.Should().Be(HttpStatusCode.OK, body.ToString());
+        return body.GetProperty("data").GetProperty("code").GetString()!;
+    }
+
+    private async Task Refused(JsonElement division, string because, params object[] players)
+    {
+        var (status, body) = await Send("POST", $"/public/{_slug}/divisions/{Id(division)}/sign-ups", new { players }, null);
+        status.Should().Be(HttpStatusCode.BadRequest);
+        body.GetProperty("message").GetString().Should().Contain(because);
+    }
+
+    private async Task<(string? State, int? Place)> StatusAsync(string code)
+    {
+        var (_, body) = await Send("GET", $"/public/sign-ups/{code}", null, null);
+        var place = body.GetProperty("data").GetProperty("waitlistPlace");
+        return (body.GetProperty("data").GetProperty("state").GetString(),
+            place.ValueKind == JsonValueKind.Number ? place.GetInt32() : null);
+    }
+
+    private static int SignUpId(JsonElement division, string code) => Id(division.GetProperty("signUps")
+        .EnumerateArray().Single(s => s.GetProperty("code").GetString() == code));
+
+    private async Task<JsonElement> Decide(JsonElement division, string code, string what) =>
+        await Ok("POST", $"/sign-ups/{SignUpId(await Reload(division), code)}/{what}");
 
     private object Someone() => new
     {

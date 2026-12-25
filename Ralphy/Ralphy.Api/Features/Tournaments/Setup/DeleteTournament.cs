@@ -9,9 +9,10 @@ public class DeleteTournament(AppDbContext db)
     public async Task HandleAsync(int id, int organizerId, bool force, CancellationToken ct)
     {
         var tournament = await db.OwnedTournamentAsync(id, organizerId, ct);
-        var hasEntries = await db.TournamentPlayers.AnyAsync(p => p.Division.TournamentId == id, ct);
+        var hasEntries = await db.TournamentPlayers.AnyAsync(p => p.Division.TournamentId == id, ct)
+            || await db.TournamentSignUps.AnyAsync(s => s.Division.TournamentId == id, ct);
         OwnedDivisions.Confirm(hasEntries, force,
-            "This deletes the tournament with all its players, draws and results.");
+            "This deletes the tournament with all its players, sign-ups, draws and results.");
 
         db.Tournaments.Remove(tournament);
         await db.SaveChangesAsync(ct);

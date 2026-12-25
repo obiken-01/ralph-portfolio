@@ -71,9 +71,12 @@ PUT api/tournaments/divisions/{id:int}/lots  nobody: 401, admin: 403, work user:
 POST api/tournaments/divisions/{id:int}/pairs  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 POST api/tournaments/divisions/{id:int}/pairs/random  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 POST api/tournaments/divisions/{id:int}/pairs/swap  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/divisions/{id:int}/sign-up  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/divisions/{id:int}/teams  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 DELETE api/tournaments/entries/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/entries/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 POST api/tournaments/entries/{id:int}/players  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/entries/{id:int}/players/{playerId:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 DELETE api/tournaments/matches/{id:int}/lines/{number:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/matches/{id:int}/lines/{number:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/matches/{id:int}/lineups  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
@@ -81,7 +84,12 @@ DELETE api/tournaments/matches/{id:int}/result  nobody: 401, admin: 403, work us
 PUT api/tournaments/matches/{id:int}/result  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 DELETE api/tournaments/players/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/players/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+GET api/tournaments/public/sign-ups/{code}  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
+POST api/tournaments/public/{slug}/divisions/{id:int}/sign-ups  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
+GET api/tournaments/public/{slug}/sign-up  nobody: in, admin: in, work user: in, organizer: in, read token: in, write token: in
 GET api/tournaments/scoring-rules  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/sign-ups/{id:int}/approve  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/sign-ups/{id:int}/decline  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 DELETE api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 GET api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401

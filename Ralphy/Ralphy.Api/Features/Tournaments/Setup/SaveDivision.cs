@@ -27,11 +27,14 @@ public class UpdateDivision(AppDbContext db)
         var division = await db.OwnedDivisionAsync(id, organizerId, ct);
 
         // What the players signed up as decides what they are entered as.
-        if (division.Players.Count > 0
+        var hasPending = division.SignUps.Any(s => s.Status == SignUpStatus.Pending);
+        if ((division.Players.Count > 0 || hasPending)
             && (division.Type != request.Type
-                || (division.Type == DivisionType.Doubles && division.Pairing != request.Pairing)))
+                || (division.Type != DivisionType.Singles
+                    && SignUpRules.PairingFor(division.Type, division.Pairing)
+                        != SignUpRules.PairingFor(request.Type, request.Pairing))))
             throw new InvalidOperationException(
-                "Remove the players first. They were added for the current type and pairing.");
+                "Remove the players and decide the sign-ups first. They were made for the current type and pairing.");
 
         // The draw was built from these.
         if (division.DrawStatus != DrawStatus.None
@@ -69,8 +72,8 @@ public class DeleteDivision(AppDbContext db)
     public async Task HandleAsync(int id, int organizerId, bool force, CancellationToken ct)
     {
         var division = await db.OwnedDivisionAsync(id, organizerId, ct);
-        OwnedDivisions.Confirm(division.Players.Count > 0, force,
-            "This deletes the division with all its players, its draw and its results.");
+        OwnedDivisions.Confirm(division.Players.Count + division.SignUps.Count > 0, force,
+            "This deletes the division with all its players and sign-ups, its draw and its results.");
 
         db.TournamentDivisions.Remove(division);
         await db.SaveChangesAsync(ct);

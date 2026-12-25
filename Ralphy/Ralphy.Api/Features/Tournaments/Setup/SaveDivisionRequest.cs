@@ -1,5 +1,6 @@
 using FluentValidation;
 using Ralphy.Api.Features.Tournaments.Rules;
+using Ralphy.Api.Features.Tournaments.Shared;
 using Ralphy.Domain.Entities.Tournaments;
 using Ralphy.Domain.Enums.Tournaments;
 
@@ -34,7 +35,7 @@ public class SaveDivisionRequest
         division.Sport = Sport;
         division.Type = Type;
         division.DrawType = DrawType;
-        division.Pairing = Pairing;
+        division.Pairing = SignUpRules.PairingFor(Type, Pairing);
         division.Scoring = Scoring;
         division.GroupCount = GroupCount;
         division.AdvancePerGroup = AdvancePerGroup;

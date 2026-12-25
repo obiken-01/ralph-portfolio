@@ -97,9 +97,12 @@ PUT api/tournaments/divisions/{id:int}/lots  access: Organizer
 POST api/tournaments/divisions/{id:int}/pairs  access: Organizer
 POST api/tournaments/divisions/{id:int}/pairs/random  access: Organizer
 POST api/tournaments/divisions/{id:int}/pairs/swap  access: Organizer
+PUT api/tournaments/divisions/{id:int}/sign-up  access: Organizer
+POST api/tournaments/divisions/{id:int}/teams  access: Organizer
 DELETE api/tournaments/entries/{id:int}  access: Organizer
 PUT api/tournaments/entries/{id:int}  access: Organizer
 POST api/tournaments/entries/{id:int}/players  access: Organizer
+POST api/tournaments/entries/{id:int}/players/{playerId:int}  access: Organizer
 DELETE api/tournaments/matches/{id:int}/lines/{number:int}/result  access: Organizer
 PUT api/tournaments/matches/{id:int}/lines/{number:int}/result  access: Organizer
 PUT api/tournaments/matches/{id:int}/lineups  access: Organizer
@@ -107,8 +110,13 @@ DELETE api/tournaments/matches/{id:int}/result  access: Organizer
 PUT api/tournaments/matches/{id:int}/result  access: Organizer
 DELETE api/tournaments/players/{id:int}  access: Organizer
 PUT api/tournaments/players/{id:int}  access: Organizer
+GET api/tournaments/public/sign-ups/{code}  access: Organizer
 GET api/tournaments/public/{slug}  access: public
+POST api/tournaments/public/{slug}/divisions/{id:int}/sign-ups  access: Organizer  rate limit: sign-ups
+GET api/tournaments/public/{slug}/sign-up  access: Organizer
 GET api/tournaments/scoring-rules  access: Organizer
+POST api/tournaments/sign-ups/{id:int}/approve  access: Organizer
+POST api/tournaments/sign-ups/{id:int}/decline  access: Organizer
 DELETE api/tournaments/{id:int}  access: Organizer
 GET api/tournaments/{id:int}  access: Organizer
 PUT api/tournaments/{id:int}  access: Organizer

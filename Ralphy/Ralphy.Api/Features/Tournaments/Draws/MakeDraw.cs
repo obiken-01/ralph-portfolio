@@ -15,7 +15,9 @@ public class MakeDraw(AppDbContext db)
         DrawRules.ConfirmLosingResults(division, force);
 
         if (division.Players.Any(p => p.EntryId is null))
-            throw new InvalidOperationException("Some players have no partner yet. Make the pairs first.");
+            throw new InvalidOperationException(division.Type == DivisionType.GroupBattle
+                ? "Some players have no team yet. Put them in a team or remove them."
+                : "Some players have no partner yet. Make the pairs first.");
 
         // Made first: if the entries do not fit, the old draw stays.
         var matches = DrawMaker.Make(division, Random.Shared);
