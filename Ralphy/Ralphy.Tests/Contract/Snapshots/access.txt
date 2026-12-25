@@ -99,6 +99,8 @@ DELETE api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organi
 GET api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 PUT api/tournaments/{id:int}  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 POST api/tournaments/{id:int}/divisions  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+PUT api/tournaments/{id:int}/logo  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
+POST api/tournaments/{id:int}/logo/upload  nobody: 401, admin: 403, work user: 403, organizer: in, read token: 401, write token: 401
 GET api/work/accomplishments  nobody: 401, admin: 403, work user: in, organizer: 403, read token: in, write token: in
 GET api/work/admin/users  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401
 POST api/work/admin/users  nobody: 401, admin: in, work user: 403, organizer: 403, read token: 401, write token: 401

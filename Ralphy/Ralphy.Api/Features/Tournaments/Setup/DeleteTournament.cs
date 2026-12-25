@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Ralphy.Api.Features.Tournaments.Shared;
+using Ralphy.Domain.Interfaces;
 using Ralphy.Infrastructure.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Setup;
 
-public class DeleteTournament(AppDbContext db)
+public class DeleteTournament(AppDbContext db, ICloudinaryService cloudinary)
 {
     public async Task HandleAsync(int id, int organizerId, bool force, CancellationToken ct)
     {
@@ -14,7 +15,9 @@ public class DeleteTournament(AppDbContext db)
         OwnedDivisions.Confirm(hasEntries, force,
             "This deletes the tournament with all its players, sign-ups, draws and results.");
 
+        var pictures = tournament.Logos.Select(l => l.PublicId).OfType<string>().ToList();
         db.Tournaments.Remove(tournament);
         await db.SaveChangesAsync(ct);
+        await cloudinary.DeleteManyAsync(pictures);
     }
 }

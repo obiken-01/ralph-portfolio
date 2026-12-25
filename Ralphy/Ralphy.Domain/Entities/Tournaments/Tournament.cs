@@ -14,5 +14,6 @@ public class Tournament : BaseEntity
     public int OrganizerId { get; set; }
     public TournamentOrganizer Organizer { get; set; } = null!;
 
+    public ICollection<TournamentLogo> Logos { get; set; } = new List<TournamentLogo>();
     public ICollection<Division> Divisions { get; set; } = new List<Division>();
 }

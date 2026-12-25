@@ -267,6 +267,8 @@ whole division, because one change can move several matches.
 |---|---|---|
 | CRUD | `/tournaments[/{id}]` | The organizer's own tournaments |
 | GET | `/tournaments/scoring-rules` | Choices per sport; the first is the default |
+| PUT | `/tournaments/{id}/logo` | A ready-made logo by its `preset` key, for the club or team in `name`, or for the tournament without one. No preset removes it |
+| POST | `/tournaments/{id}/logo/upload` | The same with a picture (form: `file`, `name`; JPG, PNG or WebP, 2 MB) |
 | POST | `/tournaments/{id}/divisions` | |
 | GET/PUT/DELETE | `/tournaments/divisions/{id}` | Settings lock once a draw or results depend on them |
 | POST | `/tournaments/divisions/{id}/entries` | One or many: a player, a pair, or a team |

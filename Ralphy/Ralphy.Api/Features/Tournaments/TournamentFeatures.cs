@@ -1,6 +1,7 @@
 using Ralphy.Api.Features.Tournaments.Auth;
 using Ralphy.Api.Features.Tournaments.Draws;
 using Ralphy.Api.Features.Tournaments.Entries;
+using Ralphy.Api.Features.Tournaments.Logos;
 using Ralphy.Api.Features.Tournaments.Organizers;
 using Ralphy.Api.Features.Tournaments.PublicPage;
 using Ralphy.Api.Features.Tournaments.Results;
@@ -28,6 +29,7 @@ internal static class TournamentFeatures
         services.AddScoped<CreateTournament>();
         services.AddScoped<UpdateTournament>();
         services.AddScoped<DeleteTournament>();
+        services.AddScoped<SaveLogo>();
         services.AddScoped<CreateDivision>();
         services.AddScoped<UpdateDivision>();
         services.AddScoped<DeleteDivision>();

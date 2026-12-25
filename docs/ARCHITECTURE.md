@@ -97,7 +97,7 @@ division's concurrency token on purpose; `Scoresheet.Version` guards them instea
 | `ContactMessage` | Messages from the About-page contact form (read/unread). |
 | `User`, `RefreshToken` | Admin auth (JWT access + refresh tokens). |
 | `WorkUser`, `TimeLog` | The Work module (formerly Timekeeping): a separate lightweight system with its own auth (`/api/work/*`), user management and CSV export. Its CLR types live under `Entities/Work/`; the physical tables are still named `TimekeepingUsers`/`TimeLogs`, pinned via `ToTable`. |
-| `TournamentOrganizer`, `Tournament`, `Division`, `Entry`, `Player`, `SignUp`, `Scoresheet`, `Match`, `BattleLine` | The tournament site: its own accounts, draws and results. Types live under `Entities/Tournaments/`, tables are prefixed `Tournament`. |
+| `TournamentOrganizer`, `Tournament`, `TournamentLogo`, `Division`, `Entry`, `Player`, `SignUp`, `Scoresheet`, `Match`, `BattleLine` | The tournament site: its own accounts, draws and results. Types live under `Entities/Tournaments/`, tables are prefixed `Tournament`. |
 
 ### Entity relationships
 

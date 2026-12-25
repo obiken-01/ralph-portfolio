@@ -903,6 +903,45 @@ namespace Ralphy.Infrastructure.Migrations
                     b.ToTable("Tournaments", (string)null);
                 });
 
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.TournamentLogo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Logo")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PublicId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("TournamentId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TournamentId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("TournamentLogos", (string)null);
+                });
+
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.TournamentOrganizer", b =>
                 {
                     b.Property<int>("Id")
@@ -1646,6 +1685,17 @@ namespace Ralphy.Infrastructure.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.TournamentLogo", b =>
+                {
+                    b.HasOne("Ralphy.Domain.Entities.Tournaments.Tournament", "Tournament")
+                        .WithMany("Logos")
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tournament");
+                });
+
             modelBuilder.Entity("Ralphy.Domain.Entities.Work.Milestone", b =>
                 {
                     b.HasOne("Ralphy.Domain.Entities.Work.Project", "Project")
@@ -1808,6 +1858,8 @@ namespace Ralphy.Infrastructure.Migrations
             modelBuilder.Entity("Ralphy.Domain.Entities.Tournaments.Tournament", b =>
                 {
                     b.Navigation("Divisions");
+
+                    b.Navigation("Logos");
                 });
 
             modelBuilder.Entity("Ralphy.Domain.Entities.User", b =>
