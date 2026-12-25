@@ -48,7 +48,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<CommentDto>.Ok(comment, "Comment added successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

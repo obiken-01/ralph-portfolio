@@ -58,7 +58,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<IEnumerable<PostDto>>.Ok(posts));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpGet("all")]
         public async Task<IActionResult> GetAll()
         {
@@ -66,7 +66,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<IEnumerable<PostDto>>.Ok(posts));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreatePostDto request)
         {
@@ -82,7 +82,7 @@ namespace Ralphy.Api.Controllers
                 ApiResponse<PostDto>.Created(post, "Post created successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdatePostDto request)
         {
@@ -97,7 +97,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<PostDto>.Ok(post, "Post updated successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -107,7 +107,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse.OkMessage("Post deleted successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPut("{id}/publish")]
         public async Task<IActionResult> Publish(int id)
         {
@@ -117,7 +117,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse.OkMessage("Post published successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPut("{id}/unpublish")]
         public async Task<IActionResult> Unpublish(int id)
         {

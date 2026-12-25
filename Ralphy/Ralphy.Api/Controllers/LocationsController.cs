@@ -34,7 +34,7 @@ namespace Ralphy.Api.Controllers
         }
 
         /// <summary>Every place, for the admin picker.</summary>
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpGet("all")]
         public async Task<IActionResult> GetAll()
         {
@@ -49,7 +49,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<LocationDto>.Ok(location));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateLocationDto request)
         {
@@ -63,7 +63,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<LocationDto>.Ok(location, "Location created successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] CreateLocationDto request)
         {
@@ -77,7 +77,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse<LocationDto>.Ok(location, "Location updated successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

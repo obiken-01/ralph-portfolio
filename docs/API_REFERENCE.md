@@ -34,7 +34,7 @@ this API does not know about without being refused.
 
 | Method | Route | Auth | Description |
 |---|---|---|---|
-| POST | `/auth/register` | 🌐 | Register admin user |
+| POST | `/auth/register` | 🌐 | Create the first admin user; refused (401) once any account exists |
 | POST | `/auth/login` | 🌐 | Login → access + refresh tokens |
 | POST | `/auth/refresh` | 🌐 | Exchange refresh token |
 | POST | `/auth/revoke` | 🔒 | Revoke refresh token |

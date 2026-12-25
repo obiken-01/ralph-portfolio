@@ -23,7 +23,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPut]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateAboutProfileDto dto)
     {
         await _aboutService.UpdateProfileAsync(dto);
@@ -31,7 +31,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPost("experience")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> CreateWorkExperience([FromBody] CreateWorkExperienceDto dto)
     {
         var result = await _aboutService.CreateWorkExperienceAsync(dto);
@@ -39,7 +39,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPut("experience/{id}")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> UpdateWorkExperience(int id, [FromBody] CreateWorkExperienceDto dto)
     {
         await _aboutService.UpdateWorkExperienceAsync(id, dto);
@@ -47,7 +47,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpDelete("experience/{id}")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> DeleteWorkExperience(int id)
     {
         await _aboutService.DeleteWorkExperienceAsync(id);
@@ -55,7 +55,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPost("skills")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> CreateSkill([FromBody] CreateSkillDto dto)
     {
         var result = await _aboutService.CreateSkillAsync(dto);
@@ -63,7 +63,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPut("skills/{id}")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> UpdateSkill(int id, [FromBody] CreateSkillDto dto)
     {
         await _aboutService.UpdateSkillAsync(id, dto);
@@ -71,7 +71,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpDelete("skills/{id}")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> DeleteSkill(int id)
     {
         await _aboutService.DeleteSkillAsync(id);
@@ -79,7 +79,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPost("cv")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> UploadCv(IFormFile file)
     {
         if (file == null || file.Length == 0)
@@ -96,7 +96,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpDelete("cv")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> DeleteCv()
     {
         await _aboutService.DeleteCvAsync();
@@ -104,7 +104,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPost("profile-image")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> UploadProfileImage(IFormFile file)
     {
         if (file == null || file.Length == 0)
@@ -118,7 +118,7 @@ public class AboutController : ControllerBase
     }
 
     [HttpPost("cover-image")]
-    [Authorize]
+    [Authorize(Policy = "RalphyAdmin")]
     public async Task<IActionResult> UploadCoverImage(IFormFile file)
     {
         if (file == null || file.Length == 0)

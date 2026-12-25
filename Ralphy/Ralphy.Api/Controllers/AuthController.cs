@@ -76,7 +76,7 @@ namespace Ralphy.Api.Controllers
             return Ok(ApiResponse.OkMessage("Token revoked successfully"));
         }
 
-        [Authorize]
+        [Authorize(Policy = "RalphyAdmin")]
         [HttpGet("me")]
         public IActionResult Me()
         {
