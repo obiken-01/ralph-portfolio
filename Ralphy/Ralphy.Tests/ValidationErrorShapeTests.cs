@@ -6,10 +6,9 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Ralphy.Api.Features.Work.TimeLogs;
 using Ralphy.Api.Filters;
-using Ralphy.Application.Common;
-using Ralphy.Application.DTOs.Work;
-using Ralphy.Application.Validators.Work;
+using Ralphy.Api.Common;
 using System.Text.Json;
 using Xunit;
 
@@ -65,7 +64,7 @@ public class ValidationErrorShapeTests
         return (ApiResponse<object>)((BadRequestObjectResult)context.Result!).Value!;
     }
 
-    private static CreateTimeLogDto Log() => new()
+    private static CreateTimeLogRequest Log() => new()
     {
         TaskDescription = "Continue implementation of the AIP rework",
         Duration = 3m,
@@ -78,7 +77,7 @@ public class ValidationErrorShapeTests
         var dto = Log();
         dto.LoggedAt = DateTime.UtcNow.AddDays(30);
 
-        var body = await RejectAsync(dto, new CreateTimeLogDtoValidator());
+        var body = await RejectAsync(dto, new CreateTimeLogRequestValidator());
 
         body.Success.Should().BeFalse();
         body.Message.Should().Be("Validation failed");
@@ -92,7 +91,7 @@ public class ValidationErrorShapeTests
         var dto = Log();
         dto.Duration = 0m;
 
-        var body = await RejectAsync(dto, new CreateTimeLogDtoValidator());
+        var body = await RejectAsync(dto, new CreateTimeLogRequestValidator());
 
         var error = body.Errors.Should().ContainSingle().Subject;
         error.Field.Should().Be("Duration");
@@ -106,7 +105,7 @@ public class ValidationErrorShapeTests
         dto.TaskDescription = string.Empty;
         dto.Duration = 99m;
 
-        var body = await RejectAsync(dto, new CreateTimeLogDtoValidator());
+        var body = await RejectAsync(dto, new CreateTimeLogRequestValidator());
 
         // A form that fixes one field per round trip is barely better than one
         // that guesses.
@@ -118,13 +117,13 @@ public class ValidationErrorShapeTests
     public async Task An_update_rejection_names_its_field_too()
     {
         var body = await RejectAsync(
-            new UpdateTimeLogDto
+            new UpdateTimeLogRequest
             {
                 TaskDescription = "Corrected",
                 Duration = 1m,
                 LoggedAt = DateTime.UtcNow.AddDays(30),
             },
-            new UpdateTimeLogDtoValidator());
+            new UpdateTimeLogRequestValidator());
 
         body.Errors.Should().ContainSingle().Which.Field.Should().Be("LoggedAt");
     }
@@ -135,7 +134,7 @@ public class ValidationErrorShapeTests
         var dto = Log();
         dto.LoggedAt = DateTime.UtcNow.AddDays(30);
 
-        var body = await RejectAsync(dto, new CreateTimeLogDtoValidator());
+        var body = await RejectAsync(dto, new CreateTimeLogRequestValidator());
 
         // JsonSerializerDefaults.Web is what MVC serialises action results with,
         // so this is the text the frontend actually receives. Asserted literally
@@ -169,7 +168,7 @@ public class ValidationErrorShapeTests
         var dto = Log();
         dto.PublicId = Guid.NewGuid();
 
-        var (context, reachedAction) = await RunFilterAsync(dto, new CreateTimeLogDtoValidator());
+        var (context, reachedAction) = await RunFilterAsync(dto, new CreateTimeLogRequestValidator());
 
         // The spec's first suspect. An id the client generated for its outbox is
         // an ordinary part of a create, not a reason to refuse one.
@@ -183,7 +182,7 @@ public class ValidationErrorShapeTests
         var dto = Log();
         dto.PublicId = Guid.Empty;
 
-        var body = await RejectAsync(dto, new CreateTimeLogDtoValidator());
+        var body = await RejectAsync(dto, new CreateTimeLogRequestValidator());
 
         body.Errors.Should().ContainSingle().Which.Field.Should().Be("PublicId");
     }

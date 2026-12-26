@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Application.DTOs.Work.Labels;
-using Ralphy.Domain.Entities.Work;
+using Ralphy.Api.Entities.Work;
 
 namespace Ralphy.Api.Features.Work.Labels;
 
@@ -13,11 +12,4 @@ internal static class LabelRules
         if (await labels.AnyAsync(l => l.Name == name && l.Id != exceptId, ct))
             throw new InvalidOperationException($"A label named \"{name}\" already exists.");
     }
-
-    public static LabelDto ToDto(this Label label) => new()
-    {
-        Id = label.Id,
-        Name = label.Name,
-        ColorHex = label.ColorHex,
-    };
 }

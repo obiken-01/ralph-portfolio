@@ -1,6 +1,6 @@
 using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
-using Ralphy.Application.Mappings;
+using Ralphy.Api.Portfolio.Mappings;
 using Xunit;
 
 namespace Ralphy.Tests;

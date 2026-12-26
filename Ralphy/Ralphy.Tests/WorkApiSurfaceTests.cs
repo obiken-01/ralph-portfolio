@@ -1,8 +1,14 @@
 ﻿using FluentAssertions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Ralphy.Api.Controllers.Work;
+using Ralphy.Api.Features.Work.Accomplishments;
+using Ralphy.Api.Features.Work.Accounts;
+using Ralphy.Api.Features.Work.Auth;
 using Ralphy.Api.Features.Work.Labels;
+using Ralphy.Api.Features.Work.Projects;
+using Ralphy.Api.Features.Work.Tasks;
+using Ralphy.Api.Features.Work.TimeLogs;
+using Ralphy.Api.Features.Work.Tokens;
 using System.Reflection;
 using Xunit;
 
@@ -20,7 +26,7 @@ namespace Ralphy.Tests;
 public class WorkApiSurfaceTests
 {
     private static IEnumerable<Type> WorkControllers =>
-        typeof(WorkItemsController).Assembly
+        typeof(TasksController).Assembly
             .GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t)
                      && !t.IsAbstract
@@ -32,14 +38,14 @@ public class WorkApiSurfaceTests
     {
         WorkControllers.Select(t => t.Name).Should().BeEquivalentTo(
             "WorkAuthController",
-            "WorkTimeLogsController",
-            "WorkAdminUsersController",
-            "WorkItemsController",
-            "WorkProjectsController",
+            "TimeLogsController",
+            "AdminUsersController",
+            "TasksController",
+            "ProjectsController",
             "LabelsController",
-            "WorkDirectoryController",
-            "WorkAccomplishmentsController",
-            "WorkTokensController");
+            "DirectoryController",
+            "AccomplishmentsController",
+            "TokensController");
     }
 
     [Fact]
@@ -83,8 +89,8 @@ public class WorkApiSurfaceTests
         foreach (var controller in WorkControllers)
         {
             // Token management is JWT-only and is asserted separately below.
-            if (controller == typeof(WorkTokensController)
-                || controller == typeof(WorkAdminUsersController)
+            if (controller == typeof(TokensController)
+                || controller == typeof(AdminUsersController)
                 || controller == typeof(WorkAuthController))
             {
                 continue;
@@ -120,7 +126,7 @@ public class WorkApiSurfaceTests
     {
         // If a PAT could reach this, a read-only token would simply mint itself a
         // write-scoped one and the scope split would mean nothing.
-        typeof(WorkTokensController)
+        typeof(TokensController)
             .GetCustomAttributes<AuthorizeAttribute>()
             .Should().ContainSingle()
             .Which.Policy.Should().Be("WorkSession");
@@ -129,7 +135,7 @@ public class WorkApiSurfaceTests
     [Fact]
     public void The_admin_surface_requires_a_Ralphy_admin_token()
     {
-        typeof(WorkAdminUsersController)
+        typeof(AdminUsersController)
             .GetCustomAttributes<AuthorizeAttribute>()
             .Should().ContainSingle()
             .Which.Policy.Should().Be("RalphyAdmin");
@@ -144,8 +150,8 @@ public class WorkApiSurfaceTests
         foreach (var (controller, alias) in new[]
         {
             (typeof(WorkAuthController), "api/timekeeping/auth"),
-            (typeof(WorkTimeLogsController), "api/timekeeping/logs"),
-            (typeof(WorkAdminUsersController), "api/timekeeping/admin/users"),
+            (typeof(TimeLogsController), "api/timekeeping/logs"),
+            (typeof(AdminUsersController), "api/timekeeping/admin/users"),
         })
         {
             controller.GetCustomAttributes<RouteAttribute>()
@@ -159,12 +165,12 @@ public class WorkApiSurfaceTests
     {
         foreach (var (controller, route) in new[]
         {
-            (typeof(WorkItemsController), "api/work/tasks"),
-            (typeof(WorkProjectsController), "api/work/projects"),
+            (typeof(TasksController), "api/work/tasks"),
+            (typeof(ProjectsController), "api/work/projects"),
             (typeof(LabelsController), "api/work/labels"),
-            (typeof(WorkDirectoryController), "api/work/users"),
-            (typeof(WorkAccomplishmentsController), "api/work/accomplishments"),
-            (typeof(WorkTokensController), "api/work/tokens"),
+            (typeof(DirectoryController), "api/work/users"),
+            (typeof(AccomplishmentsController), "api/work/accomplishments"),
+            (typeof(TokensController), "api/work/tokens"),
         })
         {
             controller.GetCustomAttributes<RouteAttribute>()

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Ralphy.Api.Features.Tournaments.Auth;
 using Ralphy.Api.Filters;
-using Ralphy.Application.Common;
+using Ralphy.Api.Common;
 
 namespace Ralphy.Api.Features.Tournaments.Organizers;
 

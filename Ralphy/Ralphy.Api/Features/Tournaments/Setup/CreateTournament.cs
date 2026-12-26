@@ -1,5 +1,5 @@
-using Ralphy.Domain.Entities.Tournaments;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Tournaments;
+using Ralphy.Api.Data;
 using System.Security.Cryptography;
 using System.Text;
 

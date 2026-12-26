@@ -4,8 +4,8 @@ using Ralphy.Api.Features.Tournaments.Rules;
 using Ralphy.Api.Features.Tournaments.Shared;
 using Ralphy.Api.Filters;
 using Ralphy.Api.Helpers;
-using Ralphy.Application.Common;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Common;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Setup;
 

@@ -1,7 +1,7 @@
 using Ralphy.Api.Features.Tournaments.Rules;
 using Ralphy.Api.Features.Tournaments.Shared;
-using Ralphy.Domain.Enums.Tournaments;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Enums.Tournaments;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Draws;
 

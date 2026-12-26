@@ -1,8 +1,7 @@
 using FluentAssertions;
 using Moq;
-using Ralphy.Domain.Enums;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Domain.Models;
+using Ralphy.Api.Entities.Enums;
+using Ralphy.Api.Services;
 using Xunit;
 
 namespace Ralphy.Tests;

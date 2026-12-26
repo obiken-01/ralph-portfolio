@@ -1,9 +1,9 @@
 ﻿using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Domain.Entities;
-using Ralphy.Domain.Entities.Work;
-using Ralphy.Domain.Enums;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities;
+using Ralphy.Api.Entities.Work;
+using Ralphy.Api.Entities.Enums;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Tests;
 
@@ -101,7 +101,7 @@ public sealed class TestDb : IDisposable
 
     /// <summary>
     /// A project plus its membership rows. The owner is always a member with
-    /// Role = Admin, mirroring what ProjectService must do on create — a project
+    /// Role = Admin, mirroring what CreateProject must do — a project
     /// with no members is visible to nobody, including its owner.
     /// </summary>
     public Project AddProject(

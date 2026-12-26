@@ -193,7 +193,7 @@ wire as names (`InProgress`, `Urgent`), not ints.
 | Method | Route | Description |
 |---|---|---|
 | GET | `/work/projects` `?status=&search=` | Projects you are a member of |
-| POST | `/work/projects` | Creator becomes Owner + Admin member |
+| POST | `/work/projects` | Creator becomes Owner + Admin member. Name required (max 150); `colorHex` is six-digit hex or empty; the target end date cannot be before the start |
 | GET | `/work/projects/{publicId}` | Detail incl. members and milestones |
 | PUT | `/work/projects/{publicId}` | Requires `Admin` |
 | DELETE | `/work/projects/{publicId}` | Requires **Owner**, not merely Admin |

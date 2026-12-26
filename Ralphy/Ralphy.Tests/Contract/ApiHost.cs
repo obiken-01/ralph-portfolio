@@ -9,10 +9,10 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Moq;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Domain.Models;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Tests.Contract;
 
@@ -34,6 +34,19 @@ public sealed class ApiHost : WebApplicationFactory<Program>
         _connection.Open();
         _connection.CreateFunction(
             "gen_random_uuid", () => Guid.NewGuid().ToString().ToUpperInvariant());
+    }
+
+    private static readonly Lock Starting = new();
+
+    /// <summary>
+    /// One host starts at a time. Program.cs keeps its startup logger in a static
+    /// field, and two hosts starting together can both try to freeze the same one,
+    /// which makes the second fail.
+    /// </summary>
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        lock (Starting)
+            return base.CreateHost(builder);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

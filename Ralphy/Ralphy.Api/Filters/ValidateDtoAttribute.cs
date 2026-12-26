@@ -1,7 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Ralphy.Application.Common;
+using Ralphy.Api.Common;
 
 namespace Ralphy.Api.Filters
 {
@@ -14,7 +14,7 @@ namespace Ralphy.Api.Filters
     /// only puts validators in the container — auto-validation needs
     /// FluentValidation.AspNetCore, which is not referenced. The blog controllers
     /// therefore call ValidateAsync by hand, and the Work controllers, added
-    /// later, do not. CreateWorkItemDtoValidator has never run.
+    /// later, did not, so for a while their validators never ran.
     ///
     /// Deliberately applied per-controller rather than globally: switching
     /// validation on for every endpoint at once would start rejecting requests

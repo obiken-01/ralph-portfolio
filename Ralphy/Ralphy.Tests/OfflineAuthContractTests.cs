@@ -2,14 +2,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Moq;
 using Ralphy.Api.Middleware;
-using Ralphy.Application.DTOs.Auth;
-using Ralphy.Application.Services.Work;
-using Ralphy.Domain.Entities;
-using Ralphy.Domain.Entities.Work;
-using Ralphy.Domain.Enums;
-using Ralphy.Domain.Exceptions;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Common;
 using System.Text.Json;
 using Xunit;
 
@@ -20,108 +13,11 @@ namespace Ralphy.Tests;
 /// session is genuinely over". It does that from the refresh endpoint's status
 /// code, so the two failure modes must never share one.
 ///
-/// A refresh that answers 401 to an unrelated internal fault logs people out of
-/// a working session — and does it precisely when the server is already having a
-/// bad day, so the logout looks like a coincidence rather than a bug.
+/// These check the middleware that picks the status code. The refresh endpoint
+/// itself is in WorkAccountTests.
 /// </summary>
 public class OfflineAuthContractTests
 {
-    // ── refresh: which failures mean "logged out" ────────────────────
-
-    private static WorkAuthService Auth(TestDb db, IUnitOfWork? uow = null) =>
-        new(uow ?? new UnitOfWork(db.Context),
-            Mock.Of<ITokenService>(),
-            Mock.Of<IPasswordService>());
-
-    private static RefreshToken SeedToken(
-        TestDb db,
-        UserType userType = UserType.Work,
-        DateTime? expiresAt = null,
-        DateTime? revokedAt = null)
-    {
-        var token = new RefreshToken
-        {
-            Token = Guid.NewGuid().ToString(),
-            ExpiresAt = expiresAt ?? DateTime.UtcNow.AddDays(7),
-            RevokedAt = revokedAt,
-            UserId = TestDb.WorkerId,
-            UserType = userType,
-        };
-
-        db.Context.RefreshTokens.Add(token);
-        db.Context.SaveChanges();
-        return token;
-    }
-
-    [Fact]
-    public async Task An_unknown_refresh_token_is_unauthorized()
-    {
-        using var db = new TestDb();
-
-        var act = async () => await Auth(db).RefreshTokenAsync(
-            new RefreshTokenRequestDto { RefreshToken = "never issued" });
-
-        await act.Should().ThrowAsync<UnauthorizedAccessException>();
-    }
-
-    [Fact]
-    public async Task A_revoked_refresh_token_is_unauthorized()
-    {
-        using var db = new TestDb();
-        var token = SeedToken(db, revokedAt: DateTime.UtcNow.AddMinutes(-5));
-        db.SimulateNewRequest();
-
-        var act = async () => await Auth(db).RefreshTokenAsync(
-            new RefreshTokenRequestDto { RefreshToken = token.Token });
-
-        await act.Should().ThrowAsync<UnauthorizedAccessException>();
-    }
-
-    [Fact]
-    public async Task An_expired_refresh_token_is_unauthorized()
-    {
-        using var db = new TestDb();
-        var token = SeedToken(db, expiresAt: DateTime.UtcNow.AddDays(-1));
-        db.SimulateNewRequest();
-
-        var act = async () => await Auth(db).RefreshTokenAsync(
-            new RefreshTokenRequestDto { RefreshToken = token.Token });
-
-        await act.Should().ThrowAsync<UnauthorizedAccessException>();
-    }
-
-    [Fact]
-    public async Task A_blog_refresh_token_cannot_refresh_a_work_session()
-    {
-        using var db = new TestDb();
-        var token = SeedToken(db, userType: UserType.Ralphy);
-        db.SimulateNewRequest();
-
-        var act = async () => await Auth(db).RefreshTokenAsync(
-            new RefreshTokenRequestDto { RefreshToken = token.Token });
-
-        await act.Should().ThrowAsync<UnauthorizedAccessException>();
-    }
-
-    [Fact]
-    public async Task An_infrastructure_fault_does_not_masquerade_as_a_dead_session()
-    {
-        using var db = new TestDb();
-
-        // The database is unreachable. That is a 5xx the client retries while
-        // keeping its session — never a 401, which would log the user out of a
-        // session that is perfectly valid.
-        var uow = new Mock<IUnitOfWork>();
-        uow.Setup(u => u.RefreshTokens.GetByTokenAsync(It.IsAny<string>()))
-            .ThrowsAsync(new TimeoutException("connection pool exhausted"));
-
-        var act = async () => await Auth(db, uow.Object).RefreshTokenAsync(
-            new RefreshTokenRequestDto { RefreshToken = "valid enough" });
-
-        await act.Should().NotThrowAsync<UnauthorizedAccessException>();
-        await act.Should().ThrowAsync<TimeoutException>();
-    }
-
     // ── the middleware that turns those into status codes ────────────
 
     private static async Task<(int Status, JsonElement Body)> Run(Exception thrown)
