@@ -28,16 +28,7 @@ internal static class TaskChanges
     }
 
     public static DateTime? CompletionTime(WorkItemStatus status, DateTime? completedAt) =>
-        status == WorkItemStatus.Done ? ToUtc(completedAt ?? DateTime.UtcNow) : null;
-
-    /// <summary>
-    /// Postgres refuses a time without a zone, so that one is read as UTC. A local
-    /// time is converted, because only relabelling it would shift it by hours.
-    /// </summary>
-    public static DateTime ToUtc(DateTime value) =>
-        value.Kind == DateTimeKind.Unspecified
-            ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
-            : value.ToUniversalTime();
+        status == WorkItemStatus.Done ? WorkTimeZone.ToUtc(completedAt ?? DateTime.UtcNow) : null;
 
     /// <summary>The end of a board column, as this person sees it.</summary>
     public static async Task<int> NextBoardOrderAsync(

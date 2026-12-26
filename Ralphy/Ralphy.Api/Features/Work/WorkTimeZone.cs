@@ -1,4 +1,4 @@
-namespace Ralphy.Application.Common
+namespace Ralphy.Api.Features.Work
 {
     /// <summary>
     /// Turns the calendar days a user picks into UTC instants, and back.
@@ -38,6 +38,15 @@ namespace Ralphy.Application.Common
         /// <summary>A stored UTC timestamp as wall-clock time in <paramref name="zone"/>.</summary>
         public static DateTime ToLocal(DateTime utc, TimeZoneInfo zone)
             => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone);
+
+        /// <summary>
+        /// Postgres refuses a time without a zone, so that one is read as UTC. A local
+        /// time is converted, because only relabelling it would shift it by hours.
+        /// </summary>
+        public static DateTime ToUtc(DateTime value)
+            => value.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
+                : value.ToUniversalTime();
 
         private static TimeZoneInfo? FindOrNull(string id)
         {

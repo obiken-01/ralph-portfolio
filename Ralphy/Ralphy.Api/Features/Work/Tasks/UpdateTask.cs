@@ -12,7 +12,8 @@ public class UpdateTask(AppDbContext db)
 
         // Loads the labels that are about to change, and is the answer if we refuse.
         var current = await db.TaskDetailAsync(userId, publicId, ct);
-        EnsureNotOutdated(current, request.ExpectedUpdatedAt);
+        if (WorkConflicts.IsOutdated(request.ExpectedUpdatedAt, current.CreatedAt, current.UpdatedAt))
+            throw new ConflictException("This task was changed since you last saw it.", current);
 
         var projectId = await db.TargetProjectAsync(
             userId, task, request.ProjectPublicId, request.ClearProject, ct);
@@ -32,17 +33,5 @@ public class UpdateTask(AppDbContext db)
         await db.SaveChangesAsync(ct);
 
         return await db.TaskDetailAsync(userId, publicId, ct);
-    }
-
-    /// <summary>Refuses an edit made offline against a copy that has changed since.</summary>
-    private static void EnsureNotOutdated(TaskDetail current, DateTime? expectedUpdatedAt)
-    {
-        if (expectedUpdatedAt is null)
-            return;
-
-        // UpdatedAt is empty until the first edit, so the creation time stands in.
-        // The second of slack is because Postgres and .NET round times differently.
-        if ((current.UpdatedAt ?? current.CreatedAt) > TaskChanges.ToUtc(expectedUpdatedAt.Value).AddSeconds(1))
-            throw new ConflictException("This task was changed since you last saw it.", current);
     }
 }

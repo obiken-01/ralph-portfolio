@@ -23,8 +23,6 @@ namespace Ralphy.Infrastructure.Data
         public ISkillRepository Skills { get; }
         public IContactMessageRepository ContactMessages { get; }
         public IWorkUserRepository WorkUsers { get; }
-        public ITimeLogRepository TimeLogs { get; }
-        public IWorkItemRepository WorkItems { get; }
         public IPersonalAccessTokenRepository PersonalAccessTokens { get; }
 
         public UnitOfWork(AppDbContext context)
@@ -43,8 +41,6 @@ namespace Ralphy.Infrastructure.Data
             Skills = new SkillRepository(context);
             ContactMessages = new ContactMessageRepository(context);
             WorkUsers = new WorkUserRepository(context);
-            TimeLogs = new TimeLogRepository(context);
-            WorkItems = new WorkItemRepository(context);
             PersonalAccessTokens = new PersonalAccessTokenRepository(context);
         }
 
