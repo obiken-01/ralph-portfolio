@@ -1,12 +1,14 @@
 ﻿using FluentAssertions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Ralphy.Api.Controllers.Work;
 using Ralphy.Api.Features.Work.Accomplishments;
+using Ralphy.Api.Features.Work.Accounts;
+using Ralphy.Api.Features.Work.Auth;
 using Ralphy.Api.Features.Work.Labels;
 using Ralphy.Api.Features.Work.Projects;
 using Ralphy.Api.Features.Work.Tasks;
 using Ralphy.Api.Features.Work.TimeLogs;
+using Ralphy.Api.Features.Work.Tokens;
 using System.Reflection;
 using Xunit;
 
@@ -37,13 +39,13 @@ public class WorkApiSurfaceTests
         WorkControllers.Select(t => t.Name).Should().BeEquivalentTo(
             "WorkAuthController",
             "TimeLogsController",
-            "WorkAdminUsersController",
+            "AdminUsersController",
             "TasksController",
             "ProjectsController",
             "LabelsController",
-            "WorkDirectoryController",
+            "DirectoryController",
             "AccomplishmentsController",
-            "WorkTokensController");
+            "TokensController");
     }
 
     [Fact]
@@ -87,8 +89,8 @@ public class WorkApiSurfaceTests
         foreach (var controller in WorkControllers)
         {
             // Token management is JWT-only and is asserted separately below.
-            if (controller == typeof(WorkTokensController)
-                || controller == typeof(WorkAdminUsersController)
+            if (controller == typeof(TokensController)
+                || controller == typeof(AdminUsersController)
                 || controller == typeof(WorkAuthController))
             {
                 continue;
@@ -124,7 +126,7 @@ public class WorkApiSurfaceTests
     {
         // If a PAT could reach this, a read-only token would simply mint itself a
         // write-scoped one and the scope split would mean nothing.
-        typeof(WorkTokensController)
+        typeof(TokensController)
             .GetCustomAttributes<AuthorizeAttribute>()
             .Should().ContainSingle()
             .Which.Policy.Should().Be("WorkSession");
@@ -133,7 +135,7 @@ public class WorkApiSurfaceTests
     [Fact]
     public void The_admin_surface_requires_a_Ralphy_admin_token()
     {
-        typeof(WorkAdminUsersController)
+        typeof(AdminUsersController)
             .GetCustomAttributes<AuthorizeAttribute>()
             .Should().ContainSingle()
             .Which.Policy.Should().Be("RalphyAdmin");
@@ -149,7 +151,7 @@ public class WorkApiSurfaceTests
         {
             (typeof(WorkAuthController), "api/timekeeping/auth"),
             (typeof(TimeLogsController), "api/timekeeping/logs"),
-            (typeof(WorkAdminUsersController), "api/timekeeping/admin/users"),
+            (typeof(AdminUsersController), "api/timekeeping/admin/users"),
         })
         {
             controller.GetCustomAttributes<RouteAttribute>()
@@ -166,9 +168,9 @@ public class WorkApiSurfaceTests
             (typeof(TasksController), "api/work/tasks"),
             (typeof(ProjectsController), "api/work/projects"),
             (typeof(LabelsController), "api/work/labels"),
-            (typeof(WorkDirectoryController), "api/work/users"),
+            (typeof(DirectoryController), "api/work/users"),
             (typeof(AccomplishmentsController), "api/work/accomplishments"),
-            (typeof(WorkTokensController), "api/work/tokens"),
+            (typeof(TokensController), "api/work/tokens"),
         })
         {
             controller.GetCustomAttributes<RouteAttribute>()

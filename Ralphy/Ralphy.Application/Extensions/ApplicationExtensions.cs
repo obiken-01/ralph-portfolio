@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Ralphy.Application.Mappings;
 using Ralphy.Application.Services;
-using Ralphy.Application.Services.Work;
 using Ralphy.Application.Services.Interfaces;
 using System.Reflection;
 
@@ -30,9 +29,6 @@ namespace Ralphy.Application.Extensions
             services.AddScoped<IAboutService, AboutService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IShoppingListService, ShoppingListService>();
-            services.AddScoped<IWorkAuthService, WorkAuthService>();
-            services.AddScoped<IWorkUserService, WorkUserService>();
-            services.AddScoped<IPatService, PatService>();
 
             return services;
         }
