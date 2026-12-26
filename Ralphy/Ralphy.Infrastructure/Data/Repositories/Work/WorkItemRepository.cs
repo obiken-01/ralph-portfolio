@@ -12,18 +12,9 @@ namespace Ralphy.Infrastructure.Data.Repositories.Work
 
         public WorkItemRepository(AppDbContext db) => _db = db;
 
-        // ─────────────────────────────────────────────────────────────────
-        // The only entry point into WorkItems. Private on purpose: every read
-        // and every write below composes onto it, and nothing bypasses it.
-        //
-        // A work item is visible if:
-        //   • it has no project and you created it, or
-        //   • it belongs to a project you are a member of.
-        // ─────────────────────────────────────────────────────────────────
-        private IQueryable<WorkItem> VisibleTo(int userId) =>
-            _db.WorkItems.Where(w =>
-                (w.ProjectId == null && w.CreatedByUserId == userId) ||
-                (w.ProjectId != null && w.Project!.Members.Any(m => m.WorkUserId == userId)));
+        // The only entry point into WorkItems: every read and every write below
+        // composes onto it, and nothing bypasses it.
+        private IQueryable<WorkItem> VisibleTo(int userId) => _db.WorkItems.VisibleTo(userId);
 
         public async Task<(IReadOnlyList<WorkItem> Items, int Total)> QueryAsync(
             int userId, WorkItemQuery q, CancellationToken ct = default)

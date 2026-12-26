@@ -42,7 +42,7 @@ Swagger is available at `/swagger` only when `ASPNETCORE_ENVIRONMENT=Development
 
 ## CI
 
-`.github/workflows/ci.yml` runs on **every push** (all branches) and PRs to `main`:
+`.github/workflows/ci.yml` runs on **every push** (all branches) and PRs to `main` and `release/**`:
 
 - **Backend**: `dotnet restore/build/test` (.NET 10, Release). The tests include `Ralphy.Tests/Contract`, which records every route, access rule and response shape; for an intended API change, run them once with `UPDATE_SNAPSHOTS=1` and commit the changed files.
 - **Frontend**: `npm ci --legacy-peer-deps && npm run build` (Node 20) with the production `VITE_API_URL`.
@@ -52,6 +52,7 @@ Deployment itself is done by Railway (builds the Dockerfiles from the connected 
 ## Branching
 
 - `main` — production.
+- `release/*` — a batch of PRs collected off `main`. Railway deploys `main` only, so nothing here is live until the release branch is merged.
 - `feature/v1.x-*` — historical feature branches (about/contact, shopping list, timekeeping).
 - `v2.0` — public-site redesign: SEO layer + new UI/UX (this branch).
 
