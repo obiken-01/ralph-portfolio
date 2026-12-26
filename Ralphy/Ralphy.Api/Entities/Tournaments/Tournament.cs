@@ -11,6 +11,9 @@ public class Tournament : BaseEntity
     public DateOnly EndDate { get; set; }
     public string Venue { get; set; } = string.Empty;
 
+    /// <summary>Set while the tournament is finished, which locks its divisions.</summary>
+    public DateTime? FinishedAt { get; set; }
+
     public int OrganizerId { get; set; }
     public TournamentOrganizer Organizer { get; set; } = null!;
 

@@ -126,6 +126,8 @@ DELETE api/tournaments/{id:int}  access: Organizer
 GET api/tournaments/{id:int}  access: Organizer
 PUT api/tournaments/{id:int}  access: Organizer
 POST api/tournaments/{id:int}/divisions  access: Organizer
+DELETE api/tournaments/{id:int}/finish  access: Organizer
+POST api/tournaments/{id:int}/finish  access: Organizer
 PUT api/tournaments/{id:int}/logo  access: Organizer
 POST api/tournaments/{id:int}/logo/upload  access: Organizer
 GET api/work/accomplishments  access: WorkRead  rate limit: work-api

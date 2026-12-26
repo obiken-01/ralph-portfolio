@@ -323,6 +323,8 @@ public sealed class ApiWalkthrough(HttpClient client, StringBuilder log)
         await Send("PUT", $"{root}/{tournament}", plan, Organizer);
         await Send("PUT", $"{root}/{tournament}/logo", new { name = "Net Setters", preset = "shuttle" }, Organizer);
         await Upload($"{root}/{tournament}/logo/upload", "file", "image/png", Organizer);
+        await Send("POST", $"{root}/{tournament}/finish", token: Organizer);
+        await Send("DELETE", $"{root}/{tournament}/finish", token: Organizer);
 
         var doubles = new
         {

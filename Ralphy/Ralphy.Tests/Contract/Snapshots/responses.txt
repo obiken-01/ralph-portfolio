@@ -2144,6 +2144,7 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: []
     divisions: []
@@ -2164,6 +2165,7 @@ message: Tournament saved
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: []
     divisions: []
@@ -2184,6 +2186,7 @@ message: Logo saved
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: [{
       name: string
@@ -2207,6 +2210,55 @@ message: Logo saved
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
+    logo: string
+    logos: [{
+      name: string
+      logo: string
+    }]
+    divisions: []
+  }
+  errors: null
+}
+
+POST /api/tournaments/{id}/finish -> 200 application/json
+message: Tournament finished
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    finishedAt: string
+    logo: string
+    logos: [{
+      name: string
+      logo: string
+    }]
+    divisions: []
+  }
+  errors: null
+}
+
+DELETE /api/tournaments/{id}/finish -> 200 application/json
+message: Tournament reopened
+{
+  success: bool
+  statusCode: number
+  message: string
+  data: {
+    id: number
+    name: string
+    slug: string
+    startDate: string
+    endDate: string
+    venue: string
+    finishedAt: null
     logo: string
     logos: [{
       name: string
@@ -2342,6 +2394,7 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: string
     logos: [{
       name: string
@@ -2371,6 +2424,7 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: string
     logos: [{
       name: string
@@ -3000,6 +3054,7 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: []
     divisions: []
@@ -4928,6 +4983,7 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: []
     divisions: [{
@@ -5173,6 +5229,7 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: []
     divisions: []
@@ -5976,6 +6033,7 @@ message: Tournament created
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: []
     divisions: []
@@ -6422,6 +6480,7 @@ message: OK
     startDate: string
     endDate: string
     venue: string
+    finishedAt: null
     logo: null
     logos: []
     divisions: [{

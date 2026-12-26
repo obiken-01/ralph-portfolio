@@ -64,6 +64,8 @@ public sealed class TournamentFlowTests : IAsyncLifetime
         {
             ("GET", $"/{_tournament}", null),
             ("DELETE", $"/{_tournament}?force=true", null),
+            ("POST", $"/{_tournament}/finish?force=true", null),
+            ("DELETE", $"/{_tournament}/finish", null),
             ("GET", $"/divisions/{Id(division)}", null),
             ("DELETE", $"/divisions/{Id(division)}?force=true", null),
             ("DELETE", $"/divisions/{Id(division)}/draw", null),
@@ -680,6 +682,65 @@ public sealed class TournamentFlowTests : IAsyncLifetime
         (await Send("DELETE", $"/{_tournament}")).Status.Should().Be(HttpStatusCode.Conflict);
         (await Send("DELETE", $"/{_tournament}?force=true")).Status.Should().Be(HttpStatusCode.OK);
         (await Send("GET", $"/public/{_slug}", null, null)).Status.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    // ── Finishing ────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Finishing_asks_first_while_matches_have_no_result()
+    {
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 2));
+
+        var (status, body) = await Send("POST", $"/{_tournament}/finish");
+        status.Should().Be(HttpStatusCode.Conflict);
+        body.GetProperty("message").GetString().Should().StartWith("1 match has no result yet");
+        body.GetProperty("data").GetProperty("needsConfirmation").GetBoolean().Should().BeTrue();
+
+        await Win(division, Match(division, 1, 0), "Home");
+        await Ok("POST", $"/{_tournament}/finish");
+
+        var (_, page) = await Send("GET", $"/public/{_slug}", null, null);
+        page.GetProperty("data").GetProperty("finishedAt").ValueKind.Should().Be(JsonValueKind.String);
+    }
+
+    [Fact]
+    public async Task A_finished_tournament_refuses_changes_until_it_is_reopened()
+    {
+        var open = await SignUpDivisionAsync(new { type = "Singles" });
+        var division = await Draw(await AddPlayers(await DivisionAsync(new { type = "Singles" }), 4));
+        var match = Match(division, 1, 0);
+        var link = $"/public/scoresheets/{(await Ok("POST", $"/matches/{Id(match)}/scorer")).GetProperty("code")}";
+        var rally = new { version = 0, log = new { }, scores = new[] { new { home = 1, away = 0 } } };
+        var won = new { outcome = "Played", scores = new[] { new { home = 11, away = 5 } } };
+        await Ok("POST", $"/{_tournament}/finish?force=true");
+
+        foreach (var (method, url, body) in new (string, string, object?)[]
+        {
+            ("PUT", $"/matches/{Id(match)}/result", won),
+            ("PUT", link, rally),
+            ("POST", $"{link}/finish", won),
+            ("DELETE", $"/matches/{Id(match)}/scorer", null),
+            ("POST", $"/matches/{Id(Match(division, 1, 1))}/scorer", null),
+            ("DELETE", $"/divisions/{Id(division)}/draw?force=true", null),
+            ("DELETE", $"/divisions/{Id(division)}?force=true", null),
+            ("POST", $"/divisions/{Id(open)}/entries", new { entries = new[] { new { players = new[] { Someone() } } } }),
+            ("PUT", $"/divisions/{Id(open)}/sign-up", new { isOpen = true }),
+            ("POST", $"/{_tournament}/divisions", new
+            {
+                name = "Late", sport = "Pickleball", type = "Singles", scoring = "pickleball-1x11",
+            }),
+        })
+        {
+            var (status, answer) = await Send(method, url, body);
+            status.Should().Be(HttpStatusCode.BadRequest, $"{method} {url}");
+            answer.GetProperty("message").GetString().Should().Contain("finished", $"{method} {url}");
+        }
+        await Refused(open, "closed", Someone());
+
+        await Ok("DELETE", $"/{_tournament}/finish");
+
+        await Ok("PUT", link, rally); // the rallies are still there to go on from
+        await Win(division, match, "Home");
     }
 
     // ── Logos ────────────────────────────────────────────────────────

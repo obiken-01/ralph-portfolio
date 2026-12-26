@@ -84,6 +84,8 @@ public class SaveScoresheet(AppDbContext db)
         if (about.Winner is not null)
             throw new InvalidOperationException("This match already has a result. Only the organizer can change it.");
 
+        about.Division.Tournament.EnsureNotFinished();
+
         var log = request.Log.GetRawText();
         if (log.Length > MostText)
             throw new InvalidOperationException("This match has too many rallies to save.");

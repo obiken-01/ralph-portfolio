@@ -7,7 +7,7 @@ namespace Ralphy.Api.Features.Tournaments.PublicPage;
 
 public record PublicTournament(
     string Name, string Slug, DateOnly StartDate, DateOnly EndDate, string Venue,
-    string? Logo, List<LogoView> Logos, List<DivisionView> Divisions);
+    DateTime? FinishedAt, string? Logo, List<LogoView> Logos, List<DivisionView> Divisions);
 
 /// <summary>Everything the shared link shows, without anything still in draft.</summary>
 public class GetPublicPage(AppDbContext db)
@@ -28,6 +28,6 @@ public class GetPublicPage(AppDbContext db)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         return new(tournament.Name, tournament.Slug, tournament.StartDate, tournament.EndDate, tournament.Venue,
-            tournament.OwnLogo(), tournament.Logos.Where(l => shown.Contains(l.Name)).ToViews(), views);
+            tournament.FinishedAt, tournament.OwnLogo(), tournament.Logos.Where(l => shown.Contains(l.Name)).ToViews(), views);
     }
 }
