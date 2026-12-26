@@ -8,7 +8,7 @@ namespace Ralphy.Infrastructure.Data
     /// means a guessed id reaches someone else's work.
     ///
     /// It sits in this project, not in a slice, only because WorkItemRepository
-    /// needs it until tasks have moved.
+    /// needs it until time logs have moved.
     /// </summary>
     public static class WorkVisibility
     {

@@ -1,6 +1,5 @@
 using FluentAssertions;
 using Ralphy.Application.DTOs.Work;
-using Ralphy.Application.DTOs.Work.WorkItems;
 using Ralphy.Application.Services.Work;
 using Ralphy.Domain.Exceptions;
 using Ralphy.Infrastructure.Data;
@@ -21,7 +20,6 @@ namespace Ralphy.Tests;
 public class OfflineSyncIdempotencyTests
 {
     private static TimeLogService Logs(TestDb db) => new(new UnitOfWork(db.Context));
-    private static WorkItemService Items(TestDb db) => new(new UnitOfWork(db.Context));
 
     private static Guid WorkerPublicId(TestDb db) =>
         db.Context.WorkUsers.Single(u => u.Id == TestDb.WorkerId).PublicId;
@@ -120,55 +118,5 @@ public class OfflineSyncIdempotencyTests
         await act.Should().ThrowAsync<DuplicateKeyException>();
         db.Context.TimeLogs.Single().TaskDescription.Should().Be("my hours");
         _ = mine;
-    }
-
-    // ── work items ───────────────────────────────────────────────────
-
-    [Fact]
-    public async Task A_replayed_task_create_returns_the_same_task()
-    {
-        using var db = new TestDb();
-        var key = Guid.NewGuid();
-
-        var first = await Items(db).CreateAsync(
-            TestDb.WorkerId, new CreateWorkItemDto { PublicId = key, Title = "Queued task" });
-        db.SimulateNewRequest();
-
-        var second = await Items(db).CreateAsync(
-            TestDb.WorkerId, new CreateWorkItemDto { PublicId = key, Title = "Queued task" });
-
-        second.PublicId.Should().Be(first.PublicId);
-        db.Context.WorkItems.Count().Should().Be(1);
-    }
-
-    [Fact]
-    public async Task A_client_supplied_task_key_is_the_one_stored()
-    {
-        using var db = new TestDb();
-        var key = Guid.NewGuid();
-
-        var created = await Items(db).CreateAsync(
-            TestDb.WorkerId, new CreateWorkItemDto { PublicId = key, Title = "Mine" });
-
-        // The client has already referenced this id in its own queued follow-up
-        // operations, so the server must honour it rather than assign its own.
-        created.PublicId.Should().Be(key);
-    }
-
-    [Fact]
-    public async Task Another_users_task_key_does_not_hand_over_their_task()
-    {
-        using var db = new TestDb();
-        var key = Guid.NewGuid();
-
-        await Items(db).CreateAsync(
-            TestDb.WorkerId, new CreateWorkItemDto { PublicId = key, Title = "mine" });
-        db.SimulateNewRequest();
-
-        var act = async () => await Items(db).CreateAsync(
-            TestDb.OtherWorkerId, new CreateWorkItemDto { PublicId = key, Title = "not mine" });
-
-        await act.Should().ThrowAsync<DuplicateKeyException>();
-        db.Context.WorkItems.Single().Title.Should().Be("mine");
     }
 }

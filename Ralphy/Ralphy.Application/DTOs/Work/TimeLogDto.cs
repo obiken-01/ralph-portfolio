@@ -21,7 +21,7 @@
         /// at all: without it a client can only echo CreatedAt, which stops
         /// matching the moment the log is edited once — and then every later
         /// offline edit is refused as stale against a value it had no way to
-        /// learn. WorkItemDetailDto already exposes this; the time log DTO was
+        /// learn. The task detail already exposes this; the time log DTO was
         /// simply missed.
         /// </summary>
         public DateTime? UpdatedAt { get; set; }

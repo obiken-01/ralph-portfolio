@@ -1,6 +1,5 @@
 using FluentAssertions;
 using Ralphy.Application.DTOs.Work;
-using Ralphy.Application.DTOs.Work.WorkItems;
 using Ralphy.Application.Services.Work;
 using Ralphy.Domain.Exceptions;
 using Ralphy.Infrastructure.Data;
@@ -22,7 +21,6 @@ namespace Ralphy.Tests;
 public class OfflineSyncConflictTests
 {
     private static TimeLogService Logs(TestDb db) => new(new UnitOfWork(db.Context));
-    private static WorkItemService Items(TestDb db) => new(new UnitOfWork(db.Context));
 
     private static Guid WorkerPublicId(TestDb db) =>
         db.Context.WorkUsers.Single(u => u.Id == TestDb.WorkerId).PublicId;
@@ -147,75 +145,7 @@ public class OfflineSyncConflictTests
         result.TaskDescription.Should().Be("accepted");
     }
 
-    // ── work items ───────────────────────────────────────────────────
-
-    [Fact]
-    public async Task A_stale_task_edit_is_refused_with_the_current_state()
-    {
-        using var db = new TestDb();
-        var item = db.AddWorkItem(createdByUserId: TestDb.WorkerId, title: "server version");
-
-        item.UpdatedAt = DateTime.UtcNow;
-        db.Context.SaveChanges();
-        db.SimulateNewRequest();
-
-        var thrown = await Items(db).Invoking(s => s.UpdateAsync(
-                TestDb.WorkerId, item.PublicId, new UpdateWorkItemDto
-                {
-                    Title = "my offline version",
-                    ExpectedUpdatedAt = DateTime.UtcNow.AddHours(-2),
-                }))
-            .Should().ThrowAsync<ConflictException>();
-
-        thrown.Which.Current.Should().BeOfType<WorkItemDetailDto>()
-            .Which.Title.Should().Be("server version");
-
-        db.Context.WorkItems.Single().Title.Should().Be("server version",
-            "a refused write must not have partially applied");
-    }
-
-    [Fact]
-    public async Task A_current_task_edit_goes_through()
-    {
-        using var db = new TestDb();
-        var item = db.AddWorkItem(createdByUserId: TestDb.WorkerId);
-        db.SimulateNewRequest();
-
-        var result = await Items(db).UpdateAsync(
-            TestDb.WorkerId, item.PublicId, new UpdateWorkItemDto
-            {
-                Title = "accepted",
-                ExpectedUpdatedAt = item.CreatedAt,
-            });
-
-        result.Title.Should().Be("accepted");
-    }
-
     // ── deleted records ──────────────────────────────────────────────
-
-    [Fact]
-    public async Task Editing_a_task_deleted_server_side_is_a_clean_not_found()
-    {
-        using var db = new TestDb();
-
-        // The outbox entry targets something that no longer exists. It has to
-        // fail in a way the client can act on — a 404 it discards — rather than
-        // a 500 it retries forever.
-        var act = async () => await Items(db).UpdateAsync(
-            TestDb.WorkerId, Guid.NewGuid(), new UpdateWorkItemDto { Title = "gone" });
-
-        await act.Should().ThrowAsync<KeyNotFoundException>();
-    }
-
-    [Fact]
-    public async Task Deleting_a_task_already_deleted_is_a_clean_not_found()
-    {
-        using var db = new TestDb();
-
-        var act = async () => await Items(db).DeleteAsync(TestDb.WorkerId, Guid.NewGuid());
-
-        await act.Should().ThrowAsync<KeyNotFoundException>();
-    }
 
     [Fact]
     public async Task Editing_a_log_deleted_server_side_is_a_clean_not_found()

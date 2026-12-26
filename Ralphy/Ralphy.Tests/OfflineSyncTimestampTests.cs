@@ -1,9 +1,7 @@
 ﻿using FluentAssertions;
 using Ralphy.Application.DTOs.Work;
-using Ralphy.Application.DTOs.Work.WorkItems;
 using Ralphy.Application.Services.Work;
 using Ralphy.Application.Validators.Work;
-using Ralphy.Domain.Enums;
 using Ralphy.Infrastructure.Data;
 using Xunit;
 
@@ -23,7 +21,6 @@ namespace Ralphy.Tests;
 public class OfflineSyncTimestampTests
 {
     private static TimeLogService Logs(TestDb db) => new(new UnitOfWork(db.Context));
-    private static WorkItemService Items(TestDb db) => new(new UnitOfWork(db.Context));
 
     private static Guid WorkerPublicId(TestDb db) =>
         db.Context.WorkUsers.Single(u => u.Id == TestDb.WorkerId).PublicId;
@@ -105,58 +102,6 @@ public class OfflineSyncTimestampTests
         });
 
         created.LoggedAt.Should().BeCloseTo(manila.UtcDateTime, TimeSpan.FromSeconds(1));
-    }
-
-    // ── completion time ──────────────────────────────────────────────
-
-    [Fact]
-    public async Task A_task_completed_offline_reports_the_offline_time()
-    {
-        using var db = new TestDb();
-        var item = db.AddWorkItem(createdByUserId: TestDb.WorkerId);
-        var finishedAt = DateTime.UtcNow.AddDays(-2);
-        db.SimulateNewRequest();
-
-        await Items(db).SetStatusAsync(
-            TestDb.WorkerId, item.PublicId, WorkItemStatus.Done, finishedAt);
-
-        db.Context.WorkItems.Single().CompletedAt
-            .Should().BeCloseTo(finishedAt, TimeSpan.FromSeconds(1));
-    }
-
-    [Fact]
-    public async Task A_drag_completed_offline_reports_the_offline_time_too()
-    {
-        using var db = new TestDb();
-        var item = db.AddWorkItem(createdByUserId: TestDb.WorkerId);
-        var finishedAt = DateTime.UtcNow.AddDays(-1);
-        db.SimulateNewRequest();
-
-        await Items(db).MoveAsync(TestDb.WorkerId, item.PublicId, new MoveWorkItemDto
-        {
-            Status = WorkItemStatus.Done,
-            NewIndex = 0,
-            CompletedAt = finishedAt,
-        });
-
-        // The two status routes agreed before offline sync existed. They have to
-        // keep agreeing now that one more thing can differ between them.
-        db.Context.WorkItems.Single().CompletedAt
-            .Should().BeCloseTo(finishedAt, TimeSpan.FromSeconds(1));
-    }
-
-    [Fact]
-    public async Task Omitting_the_completion_time_still_uses_the_server_clock()
-    {
-        using var db = new TestDb();
-        var item = db.AddWorkItem(createdByUserId: TestDb.WorkerId);
-        db.SimulateNewRequest();
-
-        await Items(db).SetStatusAsync(TestDb.WorkerId, item.PublicId, WorkItemStatus.Done);
-
-        // Online callers send nothing and must be completely unaffected.
-        db.Context.WorkItems.Single().CompletedAt
-            .Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
     }
 
     // ── the clock guard ──────────────────────────────────────────────
