@@ -1,5 +1,4 @@
 using FluentAssertions;
-using Ralphy.Application.DTOs.Work.Projects;
 using Ralphy.Application.DTOs.Work.WorkItems;
 using Ralphy.Application.Services.Work;
 using Ralphy.Domain.Enums;
@@ -15,11 +14,12 @@ namespace Ralphy.Tests;
 /// project's tasks and must not be able to change them, and being a member of
 /// one project says nothing about another. Each rule gets the owner case and the
 /// refusal case, because a rule that only ever passes proves nothing.
+///
+/// The rules for projects themselves are in ProjectTests.
 /// </summary>
 public class WorkAuthorizationTests
 {
     private static WorkItemService Items(TestDb db) => new(new UnitOfWork(db.Context));
-    private static ProjectService Projects(TestDb db) => new(new UnitOfWork(db.Context));
 
     private static CreateWorkItemDto NewTask(Guid? projectPublicId = null) => new()
     {
@@ -154,96 +154,10 @@ public class WorkAuthorizationTests
             .WithMessage("*not a member*");
     }
 
-    // ── projects ─────────────────────────────────────────────────────
-
-    [Fact]
-    public async Task Creating_a_project_makes_the_creator_an_admin_member()
-    {
-        using var db = new TestDb();
-
-        var project = await Projects(db).CreateAsync(TestDb.WorkerId, new CreateProjectDto { Name = "New" });
-
-        // Without this row the project would be invisible to everyone, its owner
-        // included, because visibility resolves through membership.
-        project.MyRole.Should().Be(nameof(ProjectRole.Admin));
-        project.Members.Should().ContainSingle().Which.IsOwner.Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task A_new_project_is_immediately_visible_to_its_creator()
-    {
-        using var db = new TestDb();
-        var created = await Projects(db).CreateAsync(TestDb.WorkerId, new CreateProjectDto { Name = "New" });
-        db.SimulateNewRequest();
-
-        var all = await Projects(db).GetAllAsync(TestDb.WorkerId, null, null);
-
-        all.Should().ContainSingle().Which.PublicId.Should().Be(created.PublicId);
-    }
-
-    [Fact]
-    public async Task Only_the_owner_can_delete_a_project()
-    {
-        using var db = new TestDb();
-        var project = db.AddProject(ownerId: TestDb.WorkerId, extraMemberIds: TestDb.OtherWorkerId);
-        await PromoteToAdminAsync(db, project.Id, TestDb.OtherWorkerId);
-        db.SimulateNewRequest();
-
-        var act = () => Projects(db).DeleteAsync(TestDb.OtherWorkerId, project.PublicId);
-
-        await act.Should().ThrowAsync<UnauthorizedAccessException>()
-            .WithMessage("*owner*");
-    }
-
-    [Fact]
-    public async Task A_plain_member_cannot_edit_the_project()
-    {
-        using var db = new TestDb();
-        var project = db.AddProject(ownerId: TestDb.WorkerId, extraMemberIds: TestDb.OtherWorkerId);
-        db.SimulateNewRequest();
-
-        var act = () => Projects(db).UpdateAsync(
-            TestDb.OtherWorkerId, project.PublicId, new UpdateProjectDto { Name = "Renamed" });
-
-        await act.Should().ThrowAsync<UnauthorizedAccessException>();
-    }
-
-    [Fact]
-    public async Task The_owner_cannot_be_removed_from_their_own_project()
-    {
-        using var db = new TestDb();
-        var project = db.AddProject(ownerId: TestDb.WorkerId);
-        var owner = db.Context.WorkUsers.First(u => u.Id == TestDb.WorkerId);
-        db.SimulateNewRequest();
-
-        var act = () => Projects(db).RemoveMemberAsync(
-            TestDb.WorkerId, project.PublicId, owner.PublicId);
-
-        await act.Should().ThrowAsync<InvalidOperationException>();
-    }
-
-    [Fact]
-    public async Task The_owner_cannot_be_demoted_below_admin()
-    {
-        using var db = new TestDb();
-        var project = db.AddProject(ownerId: TestDb.WorkerId);
-        var owner = db.Context.WorkUsers.First(u => u.Id == TestDb.WorkerId);
-        db.SimulateNewRequest();
-
-        var act = () => Projects(db).UpdateMemberRoleAsync(
-            TestDb.WorkerId, project.PublicId, owner.PublicId,
-            new UpdateMemberRoleDto { Role = ProjectRole.Viewer });
-
-        await act.Should().ThrowAsync<InvalidOperationException>();
-    }
-
     // --- helpers ---
 
     private static async Task DemoteToViewerAsync(TestDb db, int projectId, int userId)
         => await SetRoleAsync(db, projectId, userId, ProjectRole.Viewer);
-
-    private static async Task PromoteToAdminAsync(TestDb db, int projectId, int userId)
-        => await SetRoleAsync(db, projectId, userId, ProjectRole.Admin);
 
     private static async Task SetRoleAsync(TestDb db, int projectId, int userId, ProjectRole role)
     {

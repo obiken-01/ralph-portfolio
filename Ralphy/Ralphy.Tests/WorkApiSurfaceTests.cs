@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Ralphy.Api.Controllers.Work;
 using Ralphy.Api.Features.Work.Labels;
+using Ralphy.Api.Features.Work.Projects;
 using System.Reflection;
 using Xunit;
 
@@ -35,7 +36,7 @@ public class WorkApiSurfaceTests
             "WorkTimeLogsController",
             "WorkAdminUsersController",
             "WorkItemsController",
-            "WorkProjectsController",
+            "ProjectsController",
             "LabelsController",
             "WorkDirectoryController",
             "WorkAccomplishmentsController",
@@ -160,7 +161,7 @@ public class WorkApiSurfaceTests
         foreach (var (controller, route) in new[]
         {
             (typeof(WorkItemsController), "api/work/tasks"),
-            (typeof(WorkProjectsController), "api/work/projects"),
+            (typeof(ProjectsController), "api/work/projects"),
             (typeof(LabelsController), "api/work/labels"),
             (typeof(WorkDirectoryController), "api/work/users"),
             (typeof(WorkAccomplishmentsController), "api/work/accomplishments"),

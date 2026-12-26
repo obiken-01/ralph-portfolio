@@ -2,7 +2,7 @@
 
 Ralphy is a two-part application in one repository:
 
-1. **Ralphy API** — .NET 10 Web API, clean architecture, PostgreSQL, Cloudinary media storage.
+1. **Ralphy API** — .NET 10 Web API moving to vertical slices, PostgreSQL, Cloudinary media storage.
 2. **Ralphy Web** — React 19 SPA (Vite + Tailwind CSS 4) with a public travel-blog site and a JWT-protected admin area.
 
 The backend also serves **external consumers** — currently the [php-currency-converter-app](https://github.com/obiken-01/php-currency-converter-app) (Netlify) uses the API-key-protected shopping-list endpoint.
@@ -11,48 +11,108 @@ The backend also serves **external consumers** — currently the [php-currency-c
 
 ## Backend (`Ralphy/`)
 
-### Project layers
+### Where the code is going: one project
+
+The API is one program, one deploy and one database: a monolith. Its code is still
+divided over four projects, from when it followed clean architecture. The goal is
+**one project, `Ralphy.Api`, plus `Ralphy.Tests`**:
+
+```
+Ralphy.Api/
+├── Features/     # one folder per feature: the vertical slices
+├── Entities/     # from Ralphy.Domain
+├── Data/         # AppDbContext and migrations, from Ralphy.Infrastructure
+└── Services/     # outside services: Cloudinary, Anthropic, tokens, passwords
+Ralphy.Tests/     # separate, so test code never ships with the live app
+```
+
+Until the merge, the four projects are:
 
 | Project | Responsibility |
 |---|---|
 | `Ralphy.Domain` | Entities, enums, repository + service interfaces. No dependencies. |
-| `Ralphy.Application` | Business services, DTOs, FluentValidation validators, mapping extensions, `ApiResponse<T>` envelope. |
+| `Ralphy.Application` | For features not moved yet: services, DTOs, validators, mappings. Also the `ApiResponse<T>` envelope. |
 | `Ralphy.Infrastructure` | `AppDbContext` (EF Core + Npgsql), repositories, migrations, Cloudinary service, Anthropic (Claude) service, JWT token + password services, settings classes. |
-| `Ralphy.Api` | `Features/` (vertical slices, see below), controllers not moved yet, `ExceptionMiddleware`, `ShoppingListApiKey` attribute, Serilog config, `Program.cs`. |
+| `Ralphy.Api` | `Features/` (vertical slices), controllers not moved yet, `ExceptionMiddleware`, `ShoppingListApiKey` attribute, Serilog config, `Program.cs`. |
+
+### Layers and slices
+
+Both styles answer the same question, "where does this code go?", differently.
+
+**Clean architecture sorts by kind of code.** Rules in the middle, the database and
+the web at the edge, and dependencies only point inwards. The rules never know which
+database is used. The price is that one feature is spread out. To follow "rename a
+project" you opened the controller, `IProjectService`, `ProjectService`,
+`IProjectRepository`, `ProjectRepository`, a DTO and a validator, in four projects.
+
+**Vertical slices sort by what the code is for.** Everything "rename a project" needs
+is in `Features/Work/Projects`, mostly in `UpdateProject.cs`. Code that changes
+together sits together. The price is that the compiler no longer keeps the database
+out of the rules, so we follow the rules below ourselves.
+
+Some of clean architecture stays, because it still pays:
+
+- Entities know nothing about HTTP or the database.
+- Paid outside services stay behind an interface (`ICloudinaryService`,
+  `IAnthropicService`), so tests can replace them.
+- Rules with real logic are plain code without a database, like
+  `Features/Tournaments/Rules`.
+
+What goes away is an interface with a single implementation, and a repository that
+only forwards to EF Core, which is already a repository.
 
 ### Feature slices
 
-The API is moving, one feature per PR, from the layers above to vertical slices:
-everything one feature needs sits in one folder under `Ralphy.Api/Features/`.
-`Features/Work/Labels` is the first and the example to copy.
+`Features/Work/Labels` is the smallest example, `Features/Work/Projects` a fuller one:
 
 ```
 Features/
-├── FeatureExtensions.cs       # registers every handler and validator
-└── Work/Labels/
-    ├── LabelsController.cs    # routes, access rules, response messages
-    ├── ListLabels.cs          # one handler class per action
-    ├── CreateLabel.cs
-    ├── UpdateLabel.cs
-    ├── DeleteLabel.cs
-    ├── SaveLabelRequest.cs    # request body and its validator
-    └── LabelRules.cs          # what create and update share
+├── FeatureExtensions.cs         # calls each area's list and registers validators
+└── Work/
+    ├── WorkFeatures.cs          # registers every Work handler
+    ├── Labels/
+    └── Projects/
+        ├── ProjectsController.cs    # routes, access rules, response messages
+        ├── ListProjects.cs          # one handler class per action
+        ├── GetProject.cs
+        ├── GetTimeline.cs           # with the response only it returns
+        ├── CreateProject.cs
+        ├── UpdateProject.cs
+        ├── DeleteProject.cs
+        ├── ListMembers.cs
+        ├── AddMember.cs             # with the request only it takes
+        ├── ChangeMemberRole.cs
+        ├── RemoveMember.cs
+        ├── ProjectRequests.cs       # requests with validators
+        ├── ProjectAccess.cs         # shared: may this person do this?
+        └── ProjectViews.cs          # shared: what the client is shown
 ```
+
+One request, start to finish: the controller works out who is calling and hands over
+to one handler. The handler asks `ProjectAccess` for a project that person may change,
+changes it, saves, and returns a view. `ExceptionMiddleware` turns a
+`KeyNotFoundException` into a 404 and an `UnauthorizedAccessException` into a 401.
+
+The rules:
 
 - A handler is a plain class with a `HandleAsync` method that uses `AppDbContext`
   directly. No service interface, no repository, no mediator library.
 - Handlers do not call each other. Shared code goes in a plain class beside them.
+- A request or response used by one handler sits in that handler's file.
+- Every query for a project or a task starts with `VisibleTo(userId)`
+  (`WorkVisibility`). Without it, a guessed id reaches someone else's work.
 - Controllers carry `[ValidateDto]`; without it a validator never runs.
-- Entities, `AppDbContext` and migrations stay in `Ralphy.Domain` and
-  `Ralphy.Infrastructure`. Moving a feature needs no migration.
+- Moving a feature never needs a migration.
 - A unique value lost to a race surfaces as `DuplicateKeyException` (HTTP 409);
   `AppDbContext.SaveChangesAsync` does the translation.
-- `Ralphy.Tests/Contract` records every route, access rule and response shape. A
-  move must leave those files unchanged. A new endpoint is added to `ApiWalkthrough`;
+- `Ralphy.Tests/Contract` records every route, access rule and response shape, but not
+  the values. Before a feature moves, add tests for its values and for what a second
+  person may see, through the real API (`WorkApi`, `ProjectTests`). A move must leave
+  the contract files unchanged. A new endpoint is added to `ApiWalkthrough`;
   `UPDATE_SNAPSHOTS=1 dotnet test` re-records an intended change.
 
-`LabelDto` is still in `Ralphy.Application` and `ILabelRepository` still has one
-method, because tasks use both and have not moved.
+Left behind until tasks move, because tasks use them: `LabelDto`, one method on
+`ILabelRepository` and two on `IProjectRepository`.
 
 ### Tournaments
 
