@@ -736,6 +736,7 @@ public sealed class TournamentFlowTests : IAsyncLifetime
             answer.GetProperty("message").GetString().Should().Contain("finished", $"{method} {url}");
         }
         await Refused(open, "closed", Someone());
+        (await Ok("GET", link)).GetProperty("isLocked").GetBoolean().Should().BeTrue();
 
         await Ok("DELETE", $"/{_tournament}/finish");
 

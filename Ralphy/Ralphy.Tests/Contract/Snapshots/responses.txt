@@ -6397,6 +6397,7 @@ message: OK
     version: number
     log: null
     result: null
+    isLocked: bool
   }
   errors: null
 }
@@ -6464,6 +6465,7 @@ message: OK
       events: [string]
     }
     result: null
+    isLocked: bool
   }
   errors: null
 }
@@ -6624,6 +6626,7 @@ message: Result saved
         winner: string
       }]
     }
+    isLocked: bool
   }
   errors: null
 }
