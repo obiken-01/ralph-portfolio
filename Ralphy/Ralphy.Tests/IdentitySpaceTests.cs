@@ -1,10 +1,10 @@
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Ralphy.Api.Helpers;
-using Ralphy.Domain.Constants;
-using Ralphy.Domain.Entities;
-using Ralphy.Domain.Enums;
-using Ralphy.Infrastructure.Services;
+using Ralphy.Api.Common;
+using Ralphy.Api.Entities;
+using Ralphy.Api.Entities.Enums;
+using Ralphy.Api.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Xunit;

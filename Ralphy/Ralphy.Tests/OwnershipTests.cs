@@ -1,9 +1,9 @@
 using FluentAssertions;
-using Ralphy.Application.DTOs.Comments;
-using Ralphy.Application.DTOs.Photos;
-using Ralphy.Application.DTOs.Posts;
-using Ralphy.Application.DTOs.Tags;
-using Ralphy.Domain.Enums;
+using Ralphy.Api.Portfolio.DTOs.Comments;
+using Ralphy.Api.Portfolio.DTOs.Photos;
+using Ralphy.Api.Portfolio.DTOs.Posts;
+using Ralphy.Api.Portfolio.DTOs.Tags;
+using Ralphy.Api.Entities.Enums;
 using Xunit;
 
 namespace Ralphy.Tests;

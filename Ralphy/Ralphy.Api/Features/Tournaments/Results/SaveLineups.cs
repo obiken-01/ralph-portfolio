@@ -1,8 +1,8 @@
 using FluentValidation;
 using Ralphy.Api.Features.Tournaments.Rules;
 using Ralphy.Api.Features.Tournaments.Shared;
-using Ralphy.Domain.Entities.Tournaments;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Tournaments;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Results;
 
@@ -33,7 +33,7 @@ public class SaveLineups(AppDbContext db)
         int matchId, int organizerId, SaveLineupsRequest request, CancellationToken ct)
     {
         var (division, match) = await db.OwnedMatchAsync(matchId, organizerId, ct);
-        if (division.Type != Domain.Enums.Tournaments.DivisionType.GroupBattle)
+        if (division.Type != Entities.Enums.Tournaments.DivisionType.GroupBattle)
             throw new InvalidOperationException("Only group battles have line-ups.");
         ResultRules.EnsurePlayable(division, match);
         if (match.WinnerSide is not null && match.Lines.Count == 0)

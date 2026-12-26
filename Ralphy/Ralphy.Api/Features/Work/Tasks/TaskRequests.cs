@@ -1,5 +1,5 @@
 using FluentValidation;
-using Ralphy.Domain.Enums;
+using Ralphy.Api.Entities.Enums;
 
 namespace Ralphy.Api.Features.Work.Tasks;
 

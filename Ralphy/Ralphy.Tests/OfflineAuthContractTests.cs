@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Moq;
 using Ralphy.Api.Middleware;
-using Ralphy.Domain.Exceptions;
+using Ralphy.Api.Common;
 using System.Text.Json;
 using Xunit;
 

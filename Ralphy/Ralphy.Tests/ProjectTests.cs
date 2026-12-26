@@ -1,6 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Domain.Entities.Work;
+using Ralphy.Api.Entities.Work;
 using System.Net;
 using System.Text.Json;
 using Xunit;

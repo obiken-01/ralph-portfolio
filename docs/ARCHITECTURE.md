@@ -2,7 +2,7 @@
 
 Ralphy is a two-part application in one repository:
 
-1. **Ralphy API** — .NET 10 Web API moving to vertical slices, PostgreSQL, Cloudinary media storage.
+1. **Ralphy API** — .NET 10 Web API, one project, moving to vertical slices, PostgreSQL, Cloudinary media storage.
 2. **Ralphy Web** — React 19 SPA (Vite + Tailwind CSS 4) with a public travel-blog site and a JWT-protected admin area.
 
 The backend also serves **external consumers** — currently the [php-currency-converter-app](https://github.com/obiken-01/php-currency-converter-app) (Netlify) uses the API-key-protected shopping-list endpoint.
@@ -11,29 +11,36 @@ The backend also serves **external consumers** — currently the [php-currency-c
 
 ## Backend (`Ralphy/`)
 
-### Where the code is going: one project
+### One project
 
-The API is one program, one deploy and one database: a monolith. Its code is still
-divided over four projects, from when it followed clean architecture. The goal is
-**one project, `Ralphy.Api`, plus `Ralphy.Tests`**:
+The API is one program, one deploy and one database: a monolith. All of it is in one
+project, `Ralphy.Api`:
 
 ```
 Ralphy.Api/
-├── Features/     # one folder per feature: the vertical slices
-├── Entities/     # from Ralphy.Domain
-├── Data/         # AppDbContext and migrations, from Ralphy.Infrastructure
-└── Services/     # outside services: Cloudinary, Anthropic, tokens, passwords
+├── Features/     # the vertical slices: Work and Tournaments
+├── Portfolio/    # the blog and portfolio, not in slices yet
+├── Entities/     # what is stored, and its enums
+├── Data/         # AppDbContext and migrations
+├── Services/     # sign-in tokens, passwords, Cloudinary, Anthropic
+├── Common/       # the ApiResponse<T> envelope, claim names, shared exceptions
+├── Filters/, Helpers/, Middleware/
+└── Program.cs
 Ralphy.Tests/     # separate, so test code never ships with the live app
 ```
 
-Until the merge, the four projects are:
+Until 2026-12 these were four projects, from when the API followed clean architecture.
+Projects kept the layers apart: `Domain` could not see the database, and the compiler
+made sure of it. Folders don't, so these are now agreements:
 
-| Project | Responsibility |
-|---|---|
-| `Ralphy.Domain` | Entities, enums, repository + service interfaces. No dependencies. |
-| `Ralphy.Application` | For features not moved yet: services, DTOs, validators, mappings. Also the `ApiResponse<T>` envelope. |
-| `Ralphy.Infrastructure` | `AppDbContext` (EF Core + Npgsql), repositories, migrations, Cloudinary service, Anthropic (Claude) service, JWT token + password services, settings classes. |
-| `Ralphy.Api` | `Features/` (vertical slices), controllers not moved yet, `ExceptionMiddleware`, `ShoppingListApiKey` attribute, Serilog config, `Program.cs`. |
+- `Entities` uses nothing from the other folders.
+- `Features` does not use `Portfolio`, and `Portfolio` does not use `Features`.
+- New code goes in `Features`. When a part of the portfolio moves there, its controller,
+  service, repository and DTOs leave `Portfolio`, until that folder is gone.
+
+`Ralphy.Tests/FolderRulesTests` checks the first two.
+
+A new migration, from `Ralphy/`: `dotnet ef migrations add <Name> -p Ralphy.Api -o Data/Migrations`.
 
 ### Layers and slices
 
@@ -44,6 +51,7 @@ the web at the edge, and dependencies only point inwards. The rules never know w
 database is used. The price is that one feature is spread out. To follow "rename a
 project" you opened the controller, `IProjectService`, `ProjectService`,
 `IProjectRepository`, `ProjectRepository`, a DTO and a validator, in four projects.
+The blog still works this way: see `Portfolio/`.
 
 **Vertical slices sort by what the code is for.** Everything "rename a project" needs
 is in `Features/Work/Projects`, mostly in `UpdateProject.cs`. Code that changes

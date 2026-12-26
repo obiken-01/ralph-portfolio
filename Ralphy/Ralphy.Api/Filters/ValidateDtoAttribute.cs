@@ -1,7 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Ralphy.Application.Common;
+using Ralphy.Api.Common;
 
 namespace Ralphy.Api.Filters
 {

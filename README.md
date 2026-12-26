@@ -22,10 +22,8 @@ ralph-portfolio/
 ├── .github/workflows/ci.yml     # CI: build backend + frontend on every push
 ├── docs/                         # 📚 full documentation (see below)
 └── Ralphy/
-    ├── Ralphy.Domain/            # Entities, enums, repository interfaces
-    ├── Ralphy.Application/       # Services, DTOs, validators, mappings
-    ├── Ralphy.Infrastructure/    # EF Core, repositories, Cloudinary, Anthropic, JWT
-    ├── Ralphy.Api/               # Features (vertical slices), controllers, middleware, Program.cs
+    ├── Ralphy.Api/               # .NET API: features (vertical slices), portfolio, entities, data, services
+    ├── Ralphy.Tests/             # tests for the API
     └── Ralphy.Web/               # React SPA (public site + admin)
 ```
 

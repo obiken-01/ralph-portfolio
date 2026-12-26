@@ -1,5 +1,5 @@
 using Ralphy.Api.Features.Tournaments.Entries;
-using Ralphy.Domain.Entities.Tournaments;
+using Ralphy.Api.Entities.Tournaments;
 using System.Text.Json;
 
 namespace Ralphy.Api.Features.Tournaments.SignUps;

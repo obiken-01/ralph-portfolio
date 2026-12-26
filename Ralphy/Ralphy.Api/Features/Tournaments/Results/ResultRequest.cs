@@ -1,6 +1,6 @@
 using FluentValidation;
 using Ralphy.Api.Features.Tournaments.Rules;
-using Ralphy.Domain.Enums.Tournaments;
+using Ralphy.Api.Entities.Enums.Tournaments;
 
 namespace Ralphy.Api.Features.Tournaments.Results;
 

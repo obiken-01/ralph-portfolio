@@ -1,6 +1,6 @@
-using Ralphy.Domain.Entities.Work;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Work;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Accounts;
 

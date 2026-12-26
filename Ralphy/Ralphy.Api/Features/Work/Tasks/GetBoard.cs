@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Domain.Enums;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Enums;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Tasks;
 

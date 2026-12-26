@@ -1,5 +1,5 @@
 using Ralphy.Api.Features.Tournaments.Shared;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Draws;
 

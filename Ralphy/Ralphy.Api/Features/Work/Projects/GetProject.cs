@@ -1,4 +1,4 @@
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Projects;
 
