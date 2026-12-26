@@ -1,5 +1,5 @@
 using FluentAssertions;
-using Ralphy.Domain.Enums;
+using Ralphy.Api.Entities.Enums;
 using Xunit;
 
 namespace Ralphy.Tests;

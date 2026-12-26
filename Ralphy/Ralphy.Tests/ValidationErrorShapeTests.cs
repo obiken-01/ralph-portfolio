@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Ralphy.Api.Features.Work.TimeLogs;
 using Ralphy.Api.Filters;
-using Ralphy.Application.Common;
+using Ralphy.Api.Common;
 using System.Text.Json;
 using Xunit;
 

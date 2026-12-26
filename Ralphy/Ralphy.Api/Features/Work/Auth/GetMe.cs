@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Ralphy.Api.Features.Work.Accounts;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Auth;
 

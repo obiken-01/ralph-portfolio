@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Ralphy.Infrastructure.Extensions;
+using Ralphy.Api.Services;
 using Xunit;
 
 namespace Ralphy.Tests;
@@ -22,7 +22,7 @@ public class JwtSecretKeyStartupTests
             .AddInMemoryCollection(settings)
             .Build();
 
-        return () => new ServiceCollection().AddInfrastructure(configuration);
+        return () => new ServiceCollection().AddServices(configuration);
     }
 
     [Theory]

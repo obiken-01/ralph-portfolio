@@ -1,5 +1,5 @@
-using Ralphy.Domain.Interfaces;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Accounts;
 

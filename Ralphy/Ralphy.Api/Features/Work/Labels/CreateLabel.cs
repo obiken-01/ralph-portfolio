@@ -1,5 +1,5 @@
-using Ralphy.Domain.Entities.Work;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Work;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Labels;
 

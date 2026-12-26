@@ -1,5 +1,5 @@
-using Ralphy.Domain.Constants;
-using Ralphy.Domain.Enums;
+using Ralphy.Api.Common;
+using Ralphy.Api.Entities.Enums;
 using System.Security.Claims;
 
 namespace Ralphy.Api.Helpers

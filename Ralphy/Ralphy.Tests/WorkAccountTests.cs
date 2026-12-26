@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Domain.Entities;
-using Ralphy.Domain.Enums;
+using Ralphy.Api.Entities;
+using Ralphy.Api.Entities.Enums;
 using System.Net;
 using System.Text.Json;
 using Xunit;

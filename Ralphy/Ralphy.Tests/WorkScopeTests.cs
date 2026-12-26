@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Authorization;
-using Ralphy.Domain.Constants;
-using Ralphy.Domain.Enums;
-using Ralphy.Infrastructure.Services;
+using Ralphy.Api.Common;
+using Ralphy.Api.Entities.Enums;
+using Ralphy.Api.Services;
 using System.Security.Claims;
 using Xunit;
 

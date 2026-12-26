@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Domain.Entities.Tournaments;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Tournaments;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Logos;
 

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Ralphy.Api.Features.Tournaments.Shared;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Setup;
 

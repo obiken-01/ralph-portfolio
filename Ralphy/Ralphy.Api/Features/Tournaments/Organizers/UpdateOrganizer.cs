@@ -1,7 +1,7 @@
 using FluentValidation;
 using Ralphy.Api.Features.Tournaments.Auth;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Tournaments.Organizers;
 

@@ -11,9 +11,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Moq;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Domain.Models;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Tests.Contract;
 

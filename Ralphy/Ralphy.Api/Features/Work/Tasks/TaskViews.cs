@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Ralphy.Api.Features.Work.Labels;
-using Ralphy.Domain.Entities.Work;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities.Work;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Tasks;
 

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Ralphy.Api.Features.Work.Accounts;
 using Ralphy.Api.Helpers;
-using Ralphy.Application.Common;
+using Ralphy.Api.Common;
 
 namespace Ralphy.Api.Features.Work.Auth;
 

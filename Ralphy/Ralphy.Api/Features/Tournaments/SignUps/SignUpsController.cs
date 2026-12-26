@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Ralphy.Api.Features.Tournaments.Shared;
 using Ralphy.Api.Filters;
 using Ralphy.Api.Helpers;
-using Ralphy.Application.Common;
+using Ralphy.Api.Common;
 
 namespace Ralphy.Api.Features.Tournaments.SignUps;
 

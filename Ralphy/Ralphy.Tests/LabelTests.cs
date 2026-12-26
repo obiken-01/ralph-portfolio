@@ -1,6 +1,6 @@
 using FluentAssertions;
-using Ralphy.Domain.Entities.Work;
-using Ralphy.Domain.Exceptions;
+using Ralphy.Api.Entities.Work;
+using Ralphy.Api.Common;
 using Ralphy.Tests.Contract;
 using System.Net;
 using System.Net.Http.Headers;

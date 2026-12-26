@@ -1,4 +1,4 @@
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Data;
 using Ralphy.Tests.Contract;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;

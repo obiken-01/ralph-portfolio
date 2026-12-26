@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Ralphy.Api.Filters;
 using Ralphy.Api.Helpers;
-using Ralphy.Application.Common;
-using Ralphy.Domain.Enums;
+using Ralphy.Api.Common;
+using Ralphy.Api.Entities.Enums;
 
 namespace Ralphy.Api.Features.Work.Projects;
 

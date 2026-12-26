@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Domain.Entities.Work;
+using Ralphy.Api.Entities.Work;
 
 namespace Ralphy.Api.Features.Work.Labels;
 

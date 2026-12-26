@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Ralphy.Application.Common;
-using Ralphy.Domain.Exceptions;
+using Ralphy.Api.Common;
 using System.Net;
 using System.Text.Json;
 

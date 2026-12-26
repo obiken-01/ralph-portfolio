@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Ralphy.Api.Features.Work.Accounts;
-using Ralphy.Domain.Entities;
-using Ralphy.Domain.Entities.Work;
-using Ralphy.Domain.Enums;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Entities;
+using Ralphy.Api.Entities.Work;
+using Ralphy.Api.Entities.Enums;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Api.Features.Work.Auth;
 

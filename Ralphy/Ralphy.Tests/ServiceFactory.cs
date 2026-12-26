@@ -2,11 +2,11 @@ using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using Ralphy.Application.Mappings;
-using Ralphy.Application.Services;
-using Ralphy.Domain.Interfaces;
-using Ralphy.Domain.Models;
-using Ralphy.Infrastructure.Data;
+using Ralphy.Api.Portfolio.Mappings;
+using Ralphy.Api.Portfolio.Repositories;
+using Ralphy.Api.Portfolio.Services;
+using Ralphy.Api.Services;
+using Ralphy.Api.Data;
 
 namespace Ralphy.Tests;
 

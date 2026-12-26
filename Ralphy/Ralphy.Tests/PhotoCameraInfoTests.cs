@@ -1,5 +1,5 @@
 using FluentAssertions;
-using Ralphy.Application.DTOs.Photos;
+using Ralphy.Api.Portfolio.DTOs.Photos;
 using Xunit;
 
 namespace Ralphy.Tests;

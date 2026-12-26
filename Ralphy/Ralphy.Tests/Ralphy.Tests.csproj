@@ -29,9 +29,6 @@
     <!-- ClaimsHelper lives in the API project and is the single chokepoint that
          keeps the blog and Work identity spaces apart, so it is worth testing. -->
     <ProjectReference Include="..\Ralphy.Api\Ralphy.Api.csproj" />
-    <ProjectReference Include="..\Ralphy.Application\Ralphy.Application.csproj" />
-    <ProjectReference Include="..\Ralphy.Domain\Ralphy.Domain.csproj" />
-    <ProjectReference Include="..\Ralphy.Infrastructure\Ralphy.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

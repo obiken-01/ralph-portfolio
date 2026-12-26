@@ -5,13 +5,13 @@ using Microsoft.OpenApi;
 using Ralphy.Api.Features;
 using Ralphy.Api.Features.Tournaments.Shared;
 using Ralphy.Api.Features.Tournaments.SignUps;
-using Ralphy.Application.Common;
-using Ralphy.Application.Extensions;
-using Ralphy.Infrastructure.Data;
-using Ralphy.Infrastructure.Extensions;
+using Ralphy.Api.Common;
+using Ralphy.Api.Portfolio;
+using Ralphy.Api.Data;
+using Ralphy.Api.Services;
 using Serilog;
-using Ralphy.Domain.Enums;
-using Ralphy.Domain.Enums.Tournaments;
+using Ralphy.Api.Entities.Enums;
+using Ralphy.Api.Entities.Enums.Tournaments;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
@@ -206,9 +206,9 @@ try
         });
     });
 
-    // Register Infrastructure and Application
-    builder.Services.AddInfrastructure(builder.Configuration);
-    builder.Services.AddApplication();
+    // Services: database, sign-in, outside services. Portfolio: features not in slices yet.
+    builder.Services.AddServices(builder.Configuration);
+    builder.Services.AddPortfolio();
     builder.Services.AddFeatures();
 
     var app = builder.Build();
