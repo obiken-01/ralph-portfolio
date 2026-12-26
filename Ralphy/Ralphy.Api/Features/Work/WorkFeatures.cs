@@ -1,5 +1,6 @@
 using Ralphy.Api.Features.Work.Labels;
 using Ralphy.Api.Features.Work.Projects;
+using Ralphy.Api.Features.Work.Tasks;
 
 namespace Ralphy.Api.Features.Work;
 
@@ -22,5 +23,16 @@ internal static class WorkFeatures
         services.AddScoped<AddMember>();
         services.AddScoped<ChangeMemberRole>();
         services.AddScoped<RemoveMember>();
+
+        services.AddScoped<ListTasks>();
+        services.AddScoped<GetBoard>();
+        services.AddScoped<GetTask>();
+        services.AddScoped<ExportTasks>();
+        services.AddScoped<CreateTask>();
+        services.AddScoped<UpdateTask>();
+        services.AddScoped<MoveTask>();
+        services.AddScoped<SetTaskStatus>();
+        services.AddScoped<AssignTask>();
+        services.AddScoped<DeleteTask>();
     }
 }

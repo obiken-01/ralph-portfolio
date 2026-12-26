@@ -1,12 +1,11 @@
 using Microsoft.EntityFrameworkCore;
-using Ralphy.Application.DTOs.Work.Labels;
 using Ralphy.Infrastructure.Data;
 
 namespace Ralphy.Api.Features.Work.Labels;
 
 public class UpdateLabel(AppDbContext db)
 {
-    public async Task<LabelDto> HandleAsync(int id, SaveLabelRequest request, CancellationToken ct)
+    public async Task<LabelView> HandleAsync(int id, SaveLabelRequest request, CancellationToken ct)
     {
         var label = await db.Labels.FirstOrDefaultAsync(l => l.Id == id, ct)
             ?? throw new KeyNotFoundException("Label not found");
@@ -19,6 +18,6 @@ public class UpdateLabel(AppDbContext db)
         label.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
 
-        return label.ToDto();
+        return label.ToView();
     }
 }

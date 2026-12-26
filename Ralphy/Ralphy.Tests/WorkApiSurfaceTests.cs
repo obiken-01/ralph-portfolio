@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Ralphy.Api.Controllers.Work;
 using Ralphy.Api.Features.Work.Labels;
 using Ralphy.Api.Features.Work.Projects;
+using Ralphy.Api.Features.Work.Tasks;
 using System.Reflection;
 using Xunit;
 
@@ -21,7 +22,7 @@ namespace Ralphy.Tests;
 public class WorkApiSurfaceTests
 {
     private static IEnumerable<Type> WorkControllers =>
-        typeof(WorkItemsController).Assembly
+        typeof(TasksController).Assembly
             .GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t)
                      && !t.IsAbstract
@@ -35,7 +36,7 @@ public class WorkApiSurfaceTests
             "WorkAuthController",
             "WorkTimeLogsController",
             "WorkAdminUsersController",
-            "WorkItemsController",
+            "TasksController",
             "ProjectsController",
             "LabelsController",
             "WorkDirectoryController",
@@ -160,7 +161,7 @@ public class WorkApiSurfaceTests
     {
         foreach (var (controller, route) in new[]
         {
-            (typeof(WorkItemsController), "api/work/tasks"),
+            (typeof(TasksController), "api/work/tasks"),
             (typeof(ProjectsController), "api/work/projects"),
             (typeof(LabelsController), "api/work/labels"),
             (typeof(WorkDirectoryController), "api/work/users"),

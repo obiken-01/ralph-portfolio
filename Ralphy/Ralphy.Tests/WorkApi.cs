@@ -20,13 +20,25 @@ public sealed record WorkPerson(HttpClient Client, string PublicId, string Token
 
     public async Task<Answer> Send(string method, string url, object? body = null)
     {
+        using var response = await SendRaw(method, url, body);
+        return new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>());
+    }
+
+    /// <summary>For the answers that are a file rather than JSON.</summary>
+    public async Task<string> Download(string url)
+    {
+        using var response = await SendRaw("GET", url);
+        return await response.EnsureSuccessStatusCode().Content.ReadAsStringAsync();
+    }
+
+    private async Task<HttpResponseMessage> SendRaw(string method, string url, object? body = null)
+    {
         using var request = new HttpRequestMessage(new HttpMethod(method), url)
         {
             Content = body is null ? null : JsonContent.Create(body),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
-        using var response = await Client.SendAsync(request);
-        return new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>());
+        return await Client.SendAsync(request);
     }
 }
 

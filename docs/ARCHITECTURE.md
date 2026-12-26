@@ -71,6 +71,7 @@ Features/
 └── Work/
     ├── WorkFeatures.cs          # registers every Work handler
     ├── Labels/
+    ├── Tasks/
     └── Projects/
         ├── ProjectsController.cs    # routes, access rules, response messages
         ├── ListProjects.cs          # one handler class per action
@@ -107,12 +108,19 @@ The rules:
   `AppDbContext.SaveChangesAsync` does the translation.
 - `Ralphy.Tests/Contract` records every route, access rule and response shape, but not
   the values. Before a feature moves, add tests for its values and for what a second
-  person may see, through the real API (`WorkApi`, `ProjectTests`). A move must leave
+  person may see, through the real API (`WorkApi`, `ProjectTests`,
+  `TaskTests`). A move must leave
   the contract files unchanged. A new endpoint is added to `ApiWalkthrough`;
   `UPDATE_SNAPSHOTS=1 dotnet test` re-records an intended change.
 
-Left behind until tasks move, because tasks use them: `LabelDto`, one method on
-`ILabelRepository` and two on `IProjectRepository`.
+`Features/Work/Tasks` is the largest slice so far. It shows where shared code goes
+when a feature has real rules: `TaskAccess` (may this person do this?), `TaskChanges`
+(what a new status or new labels mean), `TaskFilter` (which tasks match) and
+`TaskViews` (what the client is shown). One slice may use another's plain shared
+code, as tasks use `VisibleProjectAsync` from projects, but never its handlers.
+
+Left behind until time logs move, because they use it: one method on
+`IWorkItemRepository`, which finds the task that hours are booked on.
 
 ### Tournaments
 

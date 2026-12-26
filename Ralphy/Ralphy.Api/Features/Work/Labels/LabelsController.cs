@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Ralphy.Api.Filters;
 using Ralphy.Application.Common;
-using Ralphy.Application.DTOs.Work.Labels;
 
 namespace Ralphy.Api.Features.Work.Labels;
 
@@ -21,19 +20,19 @@ public class LabelsController : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll(ListLabels list, CancellationToken ct) =>
-        Ok(ApiResponse<IEnumerable<LabelDto>>.Ok(await list.HandleAsync(ct)));
+        Ok(ApiResponse<IEnumerable<LabelView>>.Ok(await list.HandleAsync(ct)));
 
     [Authorize(Policy = "WorkWrite")]
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] SaveLabelRequest request, CreateLabel create, CancellationToken ct) =>
-        Ok(ApiResponse<LabelDto>.Created(await create.HandleAsync(request, ct), "Label created"));
+        Ok(ApiResponse<LabelView>.Created(await create.HandleAsync(request, ct), "Label created"));
 
     [Authorize(Policy = "WorkWrite")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id, [FromBody] SaveLabelRequest request, UpdateLabel update, CancellationToken ct) =>
-        Ok(ApiResponse<LabelDto>.Ok(await update.HandleAsync(id, request, ct), "Label updated"));
+        Ok(ApiResponse<LabelView>.Ok(await update.HandleAsync(id, request, ct), "Label updated"));
 
     [Authorize(Policy = "WorkWrite")]
     [HttpDelete("{id:int}")]

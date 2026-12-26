@@ -1,4 +1,3 @@
-using Ralphy.Application.DTOs.Work.Labels;
 using Ralphy.Domain.Entities.Work;
 using Ralphy.Infrastructure.Data;
 
@@ -6,7 +5,7 @@ namespace Ralphy.Api.Features.Work.Labels;
 
 public class CreateLabel(AppDbContext db)
 {
-    public async Task<LabelDto> HandleAsync(SaveLabelRequest request, CancellationToken ct)
+    public async Task<LabelView> HandleAsync(SaveLabelRequest request, CancellationToken ct)
     {
         var name = request.StoredName;
         await db.Labels.EnsureNameIsFreeAsync(name, exceptId: null, ct);
@@ -15,6 +14,6 @@ public class CreateLabel(AppDbContext db)
         db.Labels.Add(label);
         await db.SaveChangesAsync(ct);
 
-        return label.ToDto();
+        return label.ToView();
     }
 }

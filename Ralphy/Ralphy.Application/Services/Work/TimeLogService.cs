@@ -222,7 +222,7 @@ namespace Ralphy.Application.Services.Work
             if (workItemPublicId is null)
                 return null;
 
-            var item = await _uow.WorkItems.GetForWriteAsync(workUserId, workItemPublicId.Value)
+            var item = await _uow.WorkItems.GetByPublicIdAsync(workUserId, workItemPublicId.Value)
                 ?? throw new KeyNotFoundException("Work item not found");
 
             return item.Id;
