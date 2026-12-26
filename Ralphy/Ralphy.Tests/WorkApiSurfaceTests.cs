@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Ralphy.Api.Controllers.Work;
+using Ralphy.Api.Features.Work.Accomplishments;
 using Ralphy.Api.Features.Work.Labels;
 using Ralphy.Api.Features.Work.Projects;
 using Ralphy.Api.Features.Work.Tasks;
+using Ralphy.Api.Features.Work.TimeLogs;
 using System.Reflection;
 using Xunit;
 
@@ -34,13 +36,13 @@ public class WorkApiSurfaceTests
     {
         WorkControllers.Select(t => t.Name).Should().BeEquivalentTo(
             "WorkAuthController",
-            "WorkTimeLogsController",
+            "TimeLogsController",
             "WorkAdminUsersController",
             "TasksController",
             "ProjectsController",
             "LabelsController",
             "WorkDirectoryController",
-            "WorkAccomplishmentsController",
+            "AccomplishmentsController",
             "WorkTokensController");
     }
 
@@ -146,7 +148,7 @@ public class WorkApiSurfaceTests
         foreach (var (controller, alias) in new[]
         {
             (typeof(WorkAuthController), "api/timekeeping/auth"),
-            (typeof(WorkTimeLogsController), "api/timekeeping/logs"),
+            (typeof(TimeLogsController), "api/timekeeping/logs"),
             (typeof(WorkAdminUsersController), "api/timekeeping/admin/users"),
         })
         {
@@ -165,7 +167,7 @@ public class WorkApiSurfaceTests
             (typeof(ProjectsController), "api/work/projects"),
             (typeof(LabelsController), "api/work/labels"),
             (typeof(WorkDirectoryController), "api/work/users"),
-            (typeof(WorkAccomplishmentsController), "api/work/accomplishments"),
+            (typeof(AccomplishmentsController), "api/work/accomplishments"),
             (typeof(WorkTokensController), "api/work/tokens"),
         })
         {

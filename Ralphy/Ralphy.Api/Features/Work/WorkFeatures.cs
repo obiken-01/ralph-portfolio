@@ -1,6 +1,8 @@
+using Ralphy.Api.Features.Work.Accomplishments;
 using Ralphy.Api.Features.Work.Labels;
 using Ralphy.Api.Features.Work.Projects;
 using Ralphy.Api.Features.Work.Tasks;
+using Ralphy.Api.Features.Work.TimeLogs;
 
 namespace Ralphy.Api.Features.Work;
 
@@ -34,5 +36,12 @@ internal static class WorkFeatures
         services.AddScoped<SetTaskStatus>();
         services.AddScoped<AssignTask>();
         services.AddScoped<DeleteTask>();
+
+        services.AddScoped<ListTimeLogs>();
+        services.AddScoped<ExportTimeLogs>();
+        services.AddScoped<CreateTimeLog>();
+        services.AddScoped<UpdateTimeLog>();
+        services.AddScoped<DeleteTimeLog>();
+        services.AddScoped<GetAccomplishments>();
     }
 }

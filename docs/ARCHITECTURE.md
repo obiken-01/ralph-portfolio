@@ -70,8 +70,10 @@ Features/
 ├── FeatureExtensions.cs         # calls each area's list and registers validators
 └── Work/
     ├── WorkFeatures.cs          # registers every Work handler
+    ├── Accomplishments/
     ├── Labels/
     ├── Tasks/
+    ├── TimeLogs/
     └── Projects/
         ├── ProjectsController.cs    # routes, access rules, response messages
         ├── ListProjects.cs          # one handler class per action
@@ -100,17 +102,16 @@ The rules:
   directly. No service interface, no repository, no mediator library.
 - Handlers do not call each other. Shared code goes in a plain class beside them.
 - A request or response used by one handler sits in that handler's file.
-- Every query for a project or a task starts with `VisibleTo(userId)`
-  (`WorkVisibility`). Without it, a guessed id reaches someone else's work.
+- Every query for a project or a task starts with `VisibleTo(userId)`, and every query
+  for time logs with `OwnedBy(userId)` (`WorkVisibility`). Without it, a guessed id reaches someone else's work.
 - Controllers carry `[ValidateDto]`; without it a validator never runs.
 - Moving a feature never needs a migration.
 - A unique value lost to a race surfaces as `DuplicateKeyException` (HTTP 409);
   `AppDbContext.SaveChangesAsync` does the translation.
 - `Ralphy.Tests/Contract` records every route, access rule and response shape, but not
   the values. Before a feature moves, add tests for its values and for what a second
-  person may see, through the real API (`WorkApi`, `ProjectTests`,
-  `TaskTests`). A move must leave
-  the contract files unchanged. A new endpoint is added to `ApiWalkthrough`;
+  person may see, through the real API (`WorkApi`, `ProjectTests`, `TaskTests`). A move
+  must leave the contract files unchanged. A new endpoint is added to `ApiWalkthrough`;
   `UPDATE_SNAPSHOTS=1 dotnet test` re-records an intended change.
 
 `Features/Work/Tasks` is the largest slice so far. It shows where shared code goes
@@ -119,8 +120,9 @@ when a feature has real rules: `TaskAccess` (may this person do this?), `TaskCha
 `TaskViews` (what the client is shown). One slice may use another's plain shared
 code, as tasks use `VisibleProjectAsync` from projects, but never its handlers.
 
-Left behind until time logs move, because they use it: one method on
-`IWorkItemRepository`, which finds the task that hours are booked on.
+What several slices of one area need sits in the area's folder, not in a slice:
+`WorkVisibility` (who sees what), `WorkTimeZone` (which day is it for this person?) and
+`WorkConflicts` (was this offline edit based on an old copy?).
 
 ### Tournaments
 

@@ -32,6 +32,14 @@ internal static class TaskAccess
         return task;
     }
 
+    /// <summary>For booking hours: any task the caller can see, so hours can't land on a stranger's.</summary>
+    public static async Task<int> VisibleTaskIdAsync(
+        this AppDbContext db, int userId, Guid publicId, CancellationToken ct) =>
+        await db.WorkItems.VisibleTo(userId)
+            .Where(w => w.PublicId == publicId)
+            .Select(w => (int?)w.Id)
+            .FirstOrDefaultAsync(ct) ?? throw NotFound();
+
     /// <summary>The project a task is about to be put in.</summary>
     public static async Task<int> ProjectToWorkInAsync(
         this AppDbContext db, int userId, Guid projectPublicId, CancellationToken ct)
