@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Ralphy.Domain.Constants;
 using Ralphy.Domain.Enums;
-using Ralphy.Domain.Interfaces.Repositories.Work;
+using Ralphy.Infrastructure.Data;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Encodings.Web;
 
 namespace Ralphy.Infrastructure.Services
@@ -30,18 +29,17 @@ namespace Ralphy.Infrastructure.Services
         public const string SchemeName = "Pat";
 
         private const string BearerPrefix = "Bearer ";
-        private const string TokenPrefix = "rpat_";
 
-        private readonly IPersonalAccessTokenRepository _tokens;
+        private readonly AppDbContext _db;
 
         public PatAuthenticationHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
             ILoggerFactory logger,
             UrlEncoder encoder,
-            IPersonalAccessTokenRepository tokens)
+            AppDbContext db)
             : base(options, logger, encoder)
         {
-            _tokens = tokens;
+            _db = db;
         }
 
         protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -50,20 +48,26 @@ namespace Ralphy.Infrastructure.Services
 
             // NoResult, not Fail: anything that is not one of our tokens belongs to
             // the JWT scheme, and failing here would shadow its result.
-            if (!header.StartsWith(BearerPrefix + TokenPrefix, StringComparison.Ordinal))
+            if (!header.StartsWith(BearerPrefix + PatSecret.Prefix, StringComparison.Ordinal))
                 return AuthenticateResult.NoResult();
 
-            var raw = header[BearerPrefix.Length..];
-            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
+            var hash = PatSecret.Hash(header[BearerPrefix.Length..]);
 
-            var token = await _tokens.GetByHashAsync(hash);
+            var token = await _db.PersonalAccessTokens
+                .AsNoTracking()
+                .Include(t => t.User)
+                .FirstOrDefaultAsync(t => t.TokenHash == hash);
 
-            // Same answer for unknown, expired and revoked — the difference is not
-            // the caller's business.
-            if (token is null || !token.IsActive)
+            // Same answer for unknown, expired, revoked and a closed account — the
+            // difference is not the caller's business.
+            if (token is null || !token.IsActive || !token.User.IsActive)
                 return AuthenticateResult.Fail("Invalid or expired access token.");
 
-            await _tokens.TouchLastUsedAsync(token.Id);
+            // An UPDATE of its own rather than a tracked change, so it does not become
+            // part of whatever the request saves later.
+            await _db.PersonalAccessTokens
+                .Where(t => t.Id == token.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.LastUsedAt, DateTime.UtcNow));
 
             var claims = new List<Claim>
             {

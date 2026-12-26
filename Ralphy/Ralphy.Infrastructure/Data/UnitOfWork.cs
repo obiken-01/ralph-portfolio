@@ -1,8 +1,6 @@
 ﻿using Ralphy.Domain.Interfaces;
 using Ralphy.Domain.Interfaces.Repositories;
-using Ralphy.Domain.Interfaces.Repositories.Work;
 using Ralphy.Infrastructure.Data.Repositories;
-using Ralphy.Infrastructure.Data.Repositories.Work;
 
 namespace Ralphy.Infrastructure.Data
 {
@@ -22,8 +20,6 @@ namespace Ralphy.Infrastructure.Data
         public IWorkExperienceRepository WorkExperiences { get; }
         public ISkillRepository Skills { get; }
         public IContactMessageRepository ContactMessages { get; }
-        public IWorkUserRepository WorkUsers { get; }
-        public IPersonalAccessTokenRepository PersonalAccessTokens { get; }
 
         public UnitOfWork(AppDbContext context)
         {
@@ -40,8 +36,6 @@ namespace Ralphy.Infrastructure.Data
             WorkExperiences = new WorkExperienceRepository(context);
             Skills = new SkillRepository(context);
             ContactMessages = new ContactMessageRepository(context);
-            WorkUsers = new WorkUserRepository(context);
-            PersonalAccessTokens = new PersonalAccessTokenRepository(context);
         }
 
         public Task<int> SaveChangesAsync() =>

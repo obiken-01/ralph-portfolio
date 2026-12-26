@@ -9,8 +9,6 @@ using Ralphy.Domain.Constants;
 using Ralphy.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Ralphy.Domain.Interfaces;
-using Ralphy.Domain.Interfaces.Repositories.Work;
-using Ralphy.Infrastructure.Data.Repositories.Work;
 using Ralphy.Infrastructure.Data;
 using Ralphy.Infrastructure.Services;
 using Ralphy.Infrastructure.Settings;
@@ -49,9 +47,6 @@ namespace Ralphy.Infrastructure.Extensions
                     "Set Jwt__SecretKey (environment variable, user-secrets or appsettings.Development.json); " +
                     "it must never be committed to appsettings.json.");
 
-            // The PAT handler needs this directly, outside the UnitOfWork: it runs
-            // during authentication, before any request scope has done work.
-            services.AddScoped<IPersonalAccessTokenRepository, PersonalAccessTokenRepository>();
             services.AddSingleton<IAuthorizationHandler, WorkScopeHandler>();
 
             services.AddAuthentication(options =>

@@ -1,8 +1,11 @@
 using Ralphy.Api.Features.Work.Accomplishments;
+using Ralphy.Api.Features.Work.Accounts;
+using Ralphy.Api.Features.Work.Auth;
 using Ralphy.Api.Features.Work.Labels;
 using Ralphy.Api.Features.Work.Projects;
 using Ralphy.Api.Features.Work.Tasks;
 using Ralphy.Api.Features.Work.TimeLogs;
+using Ralphy.Api.Features.Work.Tokens;
 
 namespace Ralphy.Api.Features.Work;
 
@@ -43,5 +46,23 @@ internal static class WorkFeatures
         services.AddScoped<UpdateTimeLog>();
         services.AddScoped<DeleteTimeLog>();
         services.AddScoped<GetAccomplishments>();
+
+        services.AddScoped<ListAccounts>();
+        services.AddScoped<ListDirectory>();
+        services.AddScoped<CreateAccount>();
+        services.AddScoped<UpdateAccount>();
+        services.AddScoped<ResetPassword>();
+        services.AddScoped<SetAccountActive>();
+        services.AddScoped<DeleteAccount>();
+
+        services.AddScoped<WorkSessions>();
+        services.AddScoped<SignIn>();
+        services.AddScoped<RefreshSession>();
+        services.AddScoped<EndSession>();
+        services.AddScoped<GetMe>();
+
+        services.AddScoped<ListTokens>();
+        services.AddScoped<CreateToken>();
+        services.AddScoped<RevokeToken>();
     }
 }

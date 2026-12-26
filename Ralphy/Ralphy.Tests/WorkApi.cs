@@ -21,7 +21,10 @@ public sealed record WorkPerson(HttpClient Client, string PublicId, string Token
     public async Task<Answer> Send(string method, string url, object? body = null)
     {
         using var response = await SendRaw(method, url, body);
-        return new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>());
+        var text = await response.Content.ReadAsStringAsync();
+
+        // Refused before it reaches a controller, a request gets a status and no body.
+        return new Answer(response.StatusCode, text == "" ? default : JsonSerializer.Deserialize<JsonElement>(text));
     }
 
     /// <summary>For the answers that are a file rather than JSON.</summary>
@@ -37,7 +40,8 @@ public sealed record WorkPerson(HttpClient Client, string PublicId, string Token
         {
             Content = body is null ? null : JsonContent.Create(body),
         };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
+        if (Token != "")
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
         return await Client.SendAsync(request);
     }
 }
@@ -57,28 +61,36 @@ public sealed record Answer(HttpStatusCode Status, JsonElement Body)
 /// </summary>
 public sealed class WorkApi : IDisposable
 {
-    private const string Password = "Str0ng!pass";
+    public const string Password = "Str0ng!pass";
 
     private readonly ApiHost _host = new();
     private readonly HttpClient _client;
-    private string? _admin;
+    private WorkPerson? _admin;
 
     public WorkApi() => _client = _host.CreateClient();
 
-    public async Task<WorkPerson> AddPerson(string username)
+    /// <summary>The owner of the portfolio, who manages the Work accounts but isn't one.</summary>
+    public async Task<WorkPerson> Admin()
     {
         if (_admin is null)
         {
             var walkthrough = new ApiWalkthrough(_client, new StringBuilder());
             await walkthrough.SignInAsync();
-            _admin = walkthrough.Admin;
+            _admin = new WorkPerson(_client, "", walkthrough.Admin);
         }
 
+        return _admin;
+    }
+
+    /// <summary>Someone who isn't signed in, or whose credential is the thing being tested.</summary>
+    public WorkPerson Holding(string token = "") => new(_client, "", token);
+
+    public async Task<WorkPerson> AddPerson(string username)
+    {
         var email = $"{username}@example.com";
-        var user = await new WorkPerson(_client, "", _admin)
+        var user = await (await Admin())
             .Post("/api/work/admin/users", new { username, email, password = Password });
-        var login = await new WorkPerson(_client, "", _admin)
-            .Post("/api/work/auth/login", new { email, password = Password });
+        var login = await Holding().Post("/api/work/auth/login", new { email, password = Password });
 
         return new WorkPerson(
             _client,
