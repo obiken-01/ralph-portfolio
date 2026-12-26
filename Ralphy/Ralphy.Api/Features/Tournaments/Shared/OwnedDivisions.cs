@@ -67,14 +67,27 @@ internal static class OwnedDivisions
 
     /// <summary>
     /// Saves and marks the division as changed, so that of two people changing the
-    /// same draw at once the second is told, instead of undoing the first.
+    /// same draw at once the second is told, instead of undoing the first. Every change
+    /// to a division ends here, so this is also where a finished tournament refuses it.
     /// </summary>
     public static async Task<DivisionView> SaveAsync(
         this AppDbContext db, Division division, CancellationToken ct)
     {
+        await db.EnsureNotFinishedAsync(division, ct);
         division.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
         return division.ToView();
+    }
+
+    public static async Task EnsureNotFinishedAsync(
+        this AppDbContext db, Division division, CancellationToken ct) =>
+        (await db.Tournaments.AsNoTracking().FirstAsync(t => t.Id == division.TournamentId, ct)).EnsureNotFinished();
+
+    public static void EnsureNotFinished(this Tournament tournament)
+    {
+        if (tournament.FinishedAt is not null)
+            throw new InvalidOperationException(
+                "This tournament is finished, so its scores and draws are locked. The organizer can reopen it.");
     }
 
     public static void EnsureNoDraw(this Division division)

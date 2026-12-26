@@ -11,6 +11,7 @@ public class CreateDivision(AppDbContext db)
         int tournamentId, int organizerId, SaveDivisionRequest request, CancellationToken ct)
     {
         var tournament = await db.OwnedTournamentAsync(tournamentId, organizerId, ct);
+        tournament.EnsureNotFinished();
         var division = new Division();
         request.ApplyTo(division);
         tournament.Divisions.Add(division);
@@ -72,6 +73,7 @@ public class DeleteDivision(AppDbContext db)
     public async Task HandleAsync(int id, int organizerId, bool force, CancellationToken ct)
     {
         var division = await db.OwnedDivisionAsync(id, organizerId, ct);
+        await db.EnsureNotFinishedAsync(division, ct);
         OwnedDivisions.Confirm(division.Players.Count + division.SignUps.Count > 0, force,
             "This deletes the division with all its players and sign-ups, its draw and its results.");
 

@@ -24,6 +24,7 @@ public class GetScorerLink(AppDbContext db)
             .FirstOrDefaultAsync(s => s.MatchId == matchId && s.LineNumber == number, ct);
         if (sheet is null)
         {
+            await db.EnsureNotFinishedAsync(division, ct);
             sheet = new Scoresheet
             {
                 MatchId = matchId, LineNumber = number, Players = about.PlayersKey,
@@ -42,6 +43,7 @@ public class RemoveScorerLink(AppDbContext db)
     public async Task<DivisionView> HandleAsync(int matchId, int line, int organizerId, CancellationToken ct)
     {
         var (division, match) = await db.OwnedMatchAsync(matchId, organizerId, ct);
+        await db.EnsureNotFinishedAsync(division, ct); // before the rallies are gone
         await db.TournamentScoresheets.Where(s => s.MatchId == matchId && s.LineNumber == line)
             .ExecuteDeleteAsync(ct);
 

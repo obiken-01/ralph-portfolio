@@ -17,10 +17,13 @@ public record ScorerSide(string Name, List<ScorerPlayer> Players);
 
 public record ScorerResult(Side Winner, MatchOutcome Outcome, List<GameScore> Scores);
 
-/// <summary>Everything a scorer's phone needs. The log is null until the match starts.</summary>
+/// <summary>
+/// Everything a scorer's phone needs. The log is null until the match starts. Locked while
+/// the tournament is finished: the phone then stops sending.
+/// </summary>
 public record ScoresheetView(
     string TournamentName, string Slug, string DivisionName, string Place, ScoringView Scoring,
-    ScorerSide Home, ScorerSide Away, int Version, JsonElement? Log, ScorerResult? Result);
+    ScorerSide Home, ScorerSide Away, int Version, JsonElement? Log, ScorerResult? Result, bool IsLocked);
 
 public class GetScoresheet(AppDbContext db)
 {
@@ -46,7 +49,8 @@ public class GetScoresheet(AppDbContext db)
             sheet.Log is null || sheet.Players != about.PlayersKey
                 ? null : JsonSerializer.Deserialize<JsonElement>(sheet.Log),
             about.Winner is { } winner
-                ? new(winner, about.Outcome, ScoringRules.Parse(about.Scores)) : null);
+                ? new(winner, about.Outcome, ScoringRules.Parse(about.Scores)) : null,
+            division.Tournament.FinishedAt is not null);
     }
 }
 
@@ -83,6 +87,8 @@ public class SaveScoresheet(AppDbContext db)
         var (sheet, about) = await db.ScoresheetAsync(code, ct);
         if (about.Winner is not null)
             throw new InvalidOperationException("This match already has a result. Only the organizer can change it.");
+
+        about.Division.Tournament.EnsureNotFinished();
 
         var log = request.Log.GetRawText();
         if (log.Length > MostText)

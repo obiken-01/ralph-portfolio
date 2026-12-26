@@ -45,6 +45,18 @@ public class TournamentsController : ControllerBase
         return Ok(ApiResponse.OkMessage("Tournament deleted"));
     }
 
+    /// <summary>Asks first while matches have no result.</summary>
+    [HttpPost("{id:int}/finish")]
+    public async Task<IActionResult> Finish(
+        int id, [FromQuery] bool force, FinishTournament finish, CancellationToken ct) =>
+        Ok(ApiResponse<TournamentView>.Ok(
+            await finish.HandleAsync(id, User.GetOrganizerId(), force, ct), "Tournament finished"));
+
+    [HttpDelete("{id:int}/finish")]
+    public async Task<IActionResult> Reopen(int id, ReopenTournament reopen, CancellationToken ct) =>
+        Ok(ApiResponse<TournamentView>.Ok(
+            await reopen.HandleAsync(id, User.GetOrganizerId(), ct), "Tournament reopened"));
+
     /// <summary>The choices for a division's scoring. The first of each sport is its default.</summary>
     [HttpGet("scoring-rules")]
     public IActionResult GetScoringRules() =>

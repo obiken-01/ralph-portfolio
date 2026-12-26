@@ -29,6 +29,8 @@ internal static class TournamentFeatures
         services.AddScoped<CreateTournament>();
         services.AddScoped<UpdateTournament>();
         services.AddScoped<DeleteTournament>();
+        services.AddScoped<FinishTournament>();
+        services.AddScoped<ReopenTournament>();
         services.AddScoped<SaveLogo>();
         services.AddScoped<CreateDivision>();
         services.AddScoped<UpdateDivision>();
