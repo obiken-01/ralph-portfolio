@@ -25,7 +25,7 @@ From `.env.example` / Railway service variables (double-underscore = .NET config
 | `Cors__AllowedOrigins__0..n` | CORS allowlist (web app origin, Netlify converter origin, localhost dev) |
 | `Anthropic__ApiKey` (+ model settings) | Claude shopping-list parsing |
 | `ShoppingList__ApiKey` | Shared secret for the external `X-Api-Key` consumer |
-| `Seq__ServerUrl` | Structured log sink (compose: `http://seq:5341`) |
+| `Serilog__WriteTo__2__Name`, `Serilog__WriteTo__2__Args__serverUrl` | Structured logs to Seq (`Seq`, `http://seq:5341`). Set in `docker-compose.yml` only. Never set them where no Seq server runs: unsent log lines pile up in memory. |
 
 **Web build-time variables**: `VITE_API_URL` (`https://api.ralphalcaide.com/api`). Baked into the bundle at `npm run build` — changing it requires a rebuild. `VITE_SITE_URL` (`https://ralphalcaide.com`) is the canonical public origin for SEO tags; it falls back to `window.location.origin`. Keep it in step with the API's `Seo:SiteUrl`, `public/robots.txt` and the static tags in `index.html`.
 
@@ -58,7 +58,7 @@ Deployment itself is done by Railway (builds the Dockerfiles from the connected 
 
 ## Operational notes
 
-- **Logs**: Serilog request logging; Seq at `:5441` locally. On Railway, console logs are visible in the service log view (the Seq sink will fail silently if no Seq host exists — bootstrap logger points at `http://seq:5341`).
+- **Logs**: Serilog request logging; Seq at `:5441` locally. On Railway, console logs are visible in the service log view and Seq is not used.
 - **Rate limits**: shopping-list parse = 10/hour per instance (in-memory fixed window).
 - **Upload limits**: 100 MB request body (videos), 10 MB shopping-list images.
 - **nginx (web)**: SPA fallback to `index.html`; static assets cached 1 year immutable; `index.html` never cached. v2.0 adds a same-origin proxy of `/sitemap.xml` → API.

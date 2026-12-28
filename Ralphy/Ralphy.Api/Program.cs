@@ -17,7 +17,6 @@ using System.Threading.RateLimiting;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
-    .WriteTo.Seq("http://seq:5341")
     .CreateBootstrapLogger();
 
 try

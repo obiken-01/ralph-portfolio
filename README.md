@@ -8,7 +8,7 @@ A personal travel blog / vlog and portfolio by **Ralph Alcaide** ([@lakbayOksi](
 | **Frontend** | React 19 + Vite + Tailwind CSS 4 (SPA served by nginx) |
 | **Database** | PostgreSQL 16 (EF Core, auto-migrated on startup) |
 | **Media storage** | Cloudinary (photos + videos) |
-| **Logging** | Serilog → Seq |
+| **Logging** | Serilog (plus Seq in local Docker) |
 | **AI** | Anthropic Claude (shopping-list image parsing) |
 | **Deployment** | Railway (api + web + db), Docker Compose for local dev |
 

@@ -234,7 +234,7 @@ controller's `[Authorize]` is the whole story there.
 - **Rate limiting**: fixed-window `shopping-list` policy — 10 requests/hour → 429.
 - **Auto-migration**: `db.Database.Migrate()` on startup with 5 retries (5 s apart) — no manual migration step on deploy.
 - **Uploads**: request body limit raised to 100 MB for video uploads.
-- **Logging**: Serilog to console + Seq (`http://seq:5341` in compose).
+- **Logging**: Serilog to console and file, plus Seq in Docker Compose only (`http://seq:5341`).
 - **Swagger**: Development only, at `/swagger`.
 - **Errors**: `ExceptionMiddleware` converts unhandled exceptions into the `ApiResponse` envelope.
 

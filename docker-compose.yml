@@ -16,7 +16,9 @@ services:
       - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
       - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
       - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
-      - Seq__ServerUrl=http://seq:5341
+      # Only here, where a Seq server runs. Without one, unsent log lines pile up in memory.
+      - Serilog__WriteTo__2__Name=Seq
+      - Serilog__WriteTo__2__Args__serverUrl=http://seq:5341
     depends_on:
       db:
         condition: service_healthy
