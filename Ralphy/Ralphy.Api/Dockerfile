@@ -27,4 +27,10 @@ RUN dotnet publish "./Ralphy.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+# Railway bills memory by the minute, so keep the heap small: workstation GC, a 4 MB (hex 400000)
+# gen0 budget and no profile-guided recompiling. Workstation GC needs the budget: without it
+# memory can go up, because the default follows the size of the CPU cache.
+ENV DOTNET_gcServer=0 \
+    DOTNET_GCgen0size=400000 \
+    DOTNET_TieredPGO=0
 ENTRYPOINT ["dotnet", "Ralphy.Api.dll"]
